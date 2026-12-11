@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SpriteCut — vidéo vers spritesheet</title>
 <style>
-:root{--bg:#080808;--panel:#0e0e0e;--panel2:#141414;--btn:#212121;--btnh:#2d2d2d;--field:#161616;--line:#1c1c1c;--txt:#e6e6e6;--mut:#858585;--acc:#e0242f;--red:#ff5a61;--in:#3ddc84;--out:#ff6b6b;--ph:#ffd84d;--cell:96px;--mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+:root{--bg:#080808;--panel:#0e0e0e;--panel2:#141414;--btn:#303030;--btnh:#3d3d3d;--field:#161616;--line:#1c1c1c;--txt:#e6e6e6;--mut:#858585;--acc:#e0242f;--red:#ff5a61;--in:#3ddc84;--out:#ff6b6b;--ph:#ffd84d;--cell:96px;--mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 *,*::before,*::after{box-sizing:border-box;border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
 html,body{overflow-x:clip;margin:0;background:var(--bg);color:var(--txt);font:12px/1.5 var(--mono)}
 button,input,select{font:inherit;color:inherit;outline:none}
 button{background:var(--btn);border:0;padding:6px 10px;cursor:pointer;white-space:nowrap}
 button:hover{background:var(--btnh)}
-button:focus,button:active,button.on{outline:2px solid var(--red);outline-offset:-2px}
+button:focus-visible,button:active,button.on{outline:2px solid var(--red);outline-offset:-2px}
+button.sel{background:#505050;color:#fff}
 button.pri{background:var(--acc);color:#fff}
 button.pri:hover{background:#f03a44}
-button.pri:focus,button.pri:active{outline-offset:2px}
+button.pri:focus-visible,button.pri:active,button.pri.on{outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 input[type=number],select{background:var(--field);border:0;padding:5px 6px;width:72px}
 input[type=number]:focus,select:focus,input[type=color]:focus{outline:2px solid var(--red);outline-offset:-2px}
@@ -27,8 +28,8 @@ input[type=range]::-moz-range-track{height:4px;background:#262626;border:0;borde
 input[type=range]::-moz-range-progress{height:4px;background:var(--acc);border-radius:0}
 input[type=range]::-moz-range-thumb{width:6px;height:16px;background:#d9d9d9;border:0;border-radius:0}
 input[type=range]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-input[type=checkbox]{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0;background:var(--btn);border:0;cursor:pointer;position:relative;flex:0 0 auto}
-input[type=checkbox]:hover{background:var(--btnh)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0;background:#3a3a3a;border:0;cursor:pointer;position:relative;flex:0 0 auto}
+input[type=checkbox]:hover{background:#4a4a4a}
 input[type=checkbox]:checked{background:var(--acc)}
 input[type=checkbox]:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 input[type=checkbox]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -46,7 +47,7 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:
 .col{min-width:0;display:flex;flex-direction:column;gap:12px}
 .panel{background:var(--panel);border:1px solid var(--line)}
 .left{padding:12px;min-width:0}
-.stageWrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:280px;background:#000;overflow:hidden;padding:6px}
+.stageWrap{position:relative;display:flex;justify-content:center;align-items:center;height:420px;background:#000;overflow:hidden;padding:6px}
 .stage{position:relative;overflow:hidden;display:none}
 .stage video{width:100%;height:100%;display:block}
 .empty{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);cursor:pointer;border:1px dashed #333;text-align:center;padding:20px}
@@ -81,11 +82,13 @@ body.dragover .empty{border-color:var(--acc);color:var(--txt)}
 .ph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--ph)}
 .rinfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .grp{display:inline-flex;gap:2px;align-items:center}
-.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:56px;max-height:calc(100vh - 68px);overflow:auto}
+.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:56px;height:calc(100vh - 68px);overflow:hidden}
+.right>.box{flex:none}
+.opts{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
 h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:600}
 h3 label{color:var(--txt)}
 .box{background:var(--panel2);padding:10px}
-.pv{display:grid;height:min(46vh,420px);overflow:auto}
+.pv{display:grid;height:340px;overflow:auto}
 .pv canvas{margin:auto;display:block}
 .checker{background-color:#c8c8c8;background-image:conic-gradient(#8f8f8f 25%,transparent 0 50%,#8f8f8f 0 75%,transparent 0);background-size:16px 16px}
 .bg-black{background:#000}.bg-white{background:#fff}.bg-magenta{background:#f0f}
@@ -119,6 +122,21 @@ h3 label{color:var(--txt)}
 .badge.sel{outline:2px solid var(--red);outline-offset:1px}
 body.mdrag,body.mdrag *,body.rdrag,body.rdrag *{cursor:grabbing!important}
 .keys{margin:10px 0 0;color:var(--mut);font-size:11px;line-height:2}
+[data-c]>h3{cursor:pointer;user-select:none}
+.vgrip{height:14px;cursor:ns-resize;display:flex;justify-content:center;align-items:center;color:#777;font-size:12px;background:#121212;user-select:none;touch-action:none}
+.vgrip:hover,.vgrip.drag{color:#fff;background:#1c1c1c}
+.chev{margin-left:auto;background:transparent;padding:0 6px;color:#bbb;font-size:18px;line-height:1}
+.chev:hover{background:transparent;color:var(--txt)}
+.chev:focus,.chev:active{outline:none}
+h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
+[data-c].collapsed>.bd{display:none}
+[data-c].collapsed>h3{margin-bottom:0}
+.panel[data-c]>h3{margin-bottom:10px}
+.maskc{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none;display:none}
+.painting .maskc{pointer-events:auto;cursor:crosshair}
+.painting .crop{pointer-events:none;opacity:.35}
+.brushc{position:absolute;border:1px solid #fff;pointer-events:none;display:none;transform:translate(-50%,-50%);mix-blend-mode:difference}
+.hbtn{text-transform:none;letter-spacing:0;font-weight:400;padding:2px 8px}
 kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)}
 @media (max-width:1000px){.app{grid-template-columns:1fr}.right{position:static;max-height:none}}
 </style>
@@ -127,6 +145,8 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
 <header>
   <div class="logo">Sprite<b>Cut</b></div>
   <button class="pri" id="btnOpen">Ouvrir une vidéo</button>
+  <button id="bUndo" title="Annuler (Ctrl+Z)" disabled>↶ Annuler</button>
+  <button id="bRedo" title="Rétablir (Ctrl+Y / Ctrl+Maj+Z)" disabled>↷ Rétablir</button>
   <input type="file" id="file" accept="video/*" hidden>
   <span class="fname" id="fname">Aucune vidéo</span>
   <span class="sp"></span>
@@ -135,15 +155,19 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
 
 <div class="app">
  <div class="col">
-  <section class="panel left">
+  <section class="panel left" data-c="video">
+    <h3>Vidéo · timeline</h3>
     <div class="stageWrap" id="stageWrap">
       <div class="stage" id="stage">
         <video id="vid" playsinline muted preload="auto"></video>
+        <canvas class="maskc" id="maskC" width="1" height="1"></canvas>
+        <div class="brushc" id="brushc"></div>
         <div class="cdim" id="cdT"></div><div class="cdim" id="cdB"></div><div class="cdim" id="cdL"></div><div class="cdim" id="cdR"></div>
         <div class="crop" id="crop"><i data-h="tl" class="tl"></i><i data-h="tr" class="tr"></i><i data-h="bl" class="bl"></i><i data-h="br" class="br"></i></div>
       </div>
       <div class="empty" id="empty"><strong>Glisse une vidéo ici</strong><span>ou clique pour en choisir une (mp4, webm, mov…)</span></div>
     </div>
+    <div class="vgrip" data-for="stageWrap" title="Glisse pour agrandir / réduire">▼</div>
 
     <div class="transport">
       <button id="bGoIn" title="Aller au début de la sélection (Origine)">⇤</button>
@@ -188,9 +212,9 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
     </div>
   </section>
 
- <section class="panel frames">
+ <section class="panel frames" data-c="frames">
+  <h3>Frames <span id="fCount" style="text-transform:none;letter-spacing:0"></span></h3>
   <div class="ftools">
-    <h3 style="margin:0">Frames <span id="fCount" style="text-transform:none;letter-spacing:0"></span></h3>
     <label>Marqueurs <input type="number" id="mCount" value="8" min="1" max="999" style="width:60px"></label>
     <button id="mDist">Répartir uniformément</button>
     <label><input type="checkbox" id="mSort" checked> Lire dans l'ordre chronologique</label>
@@ -198,20 +222,22 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
     <div class="prog" id="fProg"><i></i></div><span class="hint" id="fStat"></span>
     <label>Vignettes <input type="range" id="cellSz" min="48" max="220" value="96"></label>
   </div>
-  <div class="grid" id="grid"><div class="hint" style="padding:20px">Charge une vidéo pour voir ses frames.</div></div>
+  <div class="grid" id="grid" style="height:400px;max-height:none"><div class="hint" style="padding:20px">Charge une vidéo pour voir ses frames.</div></div>
+  <div class="vgrip" data-for="grid" title="Glisse pour agrandir / réduire">▼</div>
   <div class="keys">
     Glisse les pastilles numérotées pour déplacer les marqueurs · <kbd>molette</kbd> sur une pastille = ±1 frame ·
-    <kbd>double-clic</kbd> sur une frame = y mettre le marqueur sélectionné · <kbd>1</kbd>…<kbd>9</kbd> sélectionner un marqueur ·
+    <kbd>double-clic</kbd> sur une frame = y mettre le marqueur sélectionné · <kbd>clic droit</kbd> = ajouter / supprimer un marqueur · <kbd>1</kbd>…<kbd>9</kbd> sélectionner un marqueur ·
     <kbd>Maj</kbd>+<kbd>←</kbd>/<kbd>→</kbd> déplacer le marqueur sélectionné · <kbd>Espace</kbd> lecture ·
-    <kbd>←</kbd>/<kbd>→</kbd> frame par frame · <kbd>I</kbd>/<kbd>O</kbd> début/fin ici · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> décaler la plage (+<kbd>Maj</kbd> = 10) · <kbd>Ctrl</kbd>+<kbd>molette</kbd> sur la timeline = zoom
+    <kbd>←</kbd>/<kbd>→</kbd> frame par frame · <kbd>I</kbd>/<kbd>O</kbd> début/fin ici · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> décaler la plage (+<kbd>Maj</kbd> = 10) · <kbd>Ctrl</kbd>+<kbd>molette</kbd> sur la timeline = zoom · <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> annuler / rétablir
   </div>
 </section>
  </div>
 
   <aside class="panel right">
-    <div class="box">
+    <div class="box" data-c="preview">
       <h3>Aperçu <span class="sp"></span><span id="pvInfo" style="text-transform:none;letter-spacing:0"></span></h3>
       <div class="pv checker" id="pvBox"><canvas id="pvc" width="128" height="128"></canvas></div>
+      <div class="vgrip" data-for="pvBox" title="Glisse pour agrandir / réduire">▼</div>
       <div class="row">
         <button id="pvPrev" title="Image précédente">◂</button>
         <button id="pvPlay" class="on" title="Lecture / pause">❚❚</button>
@@ -223,7 +249,8 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="seq" id="seq"></div>
     </div>
 
-    <div class="box">
+    <div class="opts">
+    <div class="box" data-c="size">
       <h3>Taille de sortie</h3>
       <div class="row chips" id="sizeChips"></div>
       <div class="row">
@@ -233,7 +260,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="row"><label><input type="checkbox" id="smooth" checked> Lissage (décocher = pixel art net)</label></div>
     </div>
 
-    <div class="box">
+    <div class="box" data-c="key">
       <h3><label><input type="checkbox" id="kOn"> Supprimer le fond vert</label></h3>
       <div class="row">
         <input type="color" id="kCol" value="#00ff00" title="Couleur à supprimer">
@@ -249,7 +276,30 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="row"><label><input type="checkbox" id="kMatte"> Voir le masque (blanc = gardé)</label></div>
     </div>
 
-    <div class="box">
+    <div class="box" data-c="mask">
+      <h3><label><input type="checkbox" id="mOn"> Zone à ignorer</label></h3>
+      <div class="row">
+        <button id="mBrush" title="Peindre au pinceau sur la vidéo">Pinceau</button>
+        <button id="mRect" title="Tracer des rectangles sur la vidéo">Rectangle</button>
+        <span class="grp" style="margin-left:8px"><button id="mAdd" class="sel" title="Ajouter à la zone">Ajouter</button><button id="mSub" title="Retirer de la zone (ou Alt)">Retirer</button></span>
+      </div>
+      <div class="sl"><label>Taille pinceau</label><input type="range" id="mSize" min="2" max="300" value="40"><span id="vMSize">40</span></div>
+      <div class="row">
+        <label><input type="checkbox" id="mInv"> Inverser (garder seulement la zone)</label>
+        <button id="mClear">Tout effacer</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Peins sur la vidéo ce qui doit toujours disparaître (pied, bord de toile, perche…). Alt = retirer, Échap = terminer.</p>
+    </div>
+
+    <div class="box" data-c="adjust">
+      <h3>Couleurs <span class="sp"></span><button id="aReset" class="hbtn">Réinitialiser</button></h3>
+      <div class="sl"><label>Luminosité</label><input type="range" id="aBri" min="-100" max="100" value="0"><span id="vBri">0</span></div>
+      <div class="sl"><label>Contraste</label><input type="range" id="aCon" min="-100" max="100" value="0"><span id="vCon">0</span></div>
+      <div class="sl"><label>Saturation</label><input type="range" id="aSat" min="-100" max="100" value="0"><span id="vSat">0</span></div>
+      <div class="sl"><label>Teinte</label><input type="range" id="aHue" min="-180" max="180" value="0"><span id="vHue">0</span></div>
+    </div>
+
+    <div class="box" data-c="export">
       <h3>Spritesheet</h3>
       <div class="row">
         <label>Disposition <select id="lay"><option value="row">1 ligne</option><option value="grid">Grille carrée</option><option value="col">1 colonne</option><option value="cols">Colonnes…</option></select></label>
@@ -265,6 +315,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       </div>
       <div class="result" id="result"></div>
     </div>
+  </div>
   </aside>
 </div>
 
@@ -292,7 +343,10 @@ const S = {
   pfps: 12, pplay: true, pzoom: 0, pIdx: 0,
   key: { on: false, color: [0, 255, 0], sim: 35, soft: 15, spill: 50, choke: 0, matte: false },
   tlZoom: 1, loop: true, muted: true, picking: false,
-  layout: 'row', cols: 4, gap: 0, json: false
+  layout: 'row', cols: 4, gap: 0, json: false,
+  mask: { on: false, has: false, painting: false, tool: 'brush', mode: 'add', brush: 40, invert: false, scale: 1, data: null },
+  adj: { bri: 0, con: 0, sat: 0, hue: 0 },
+  restoreMarkers: null
 };
 
 /* ---------- utilitaires ---------- */
@@ -355,6 +409,7 @@ async function loadFile(f) {
   S.dur = d; S.vw = vid.videoWidth; S.vh = vid.videoHeight;
   S.inT = 0; S.outT = d;
   cropMax();
+  resetMask(); hist.u = []; hist.r = []; hist.cur = null; updUndo();
   stage.style.display = 'block'; $('#empty').style.display = 'none';
   S.loaded = true;
   $('#bExport').disabled = false;
@@ -413,7 +468,7 @@ function fpsChanged() { drawTicks(); updateRangeInfo(); scheduleExtract(); }
 function layoutStage() {
   if (!S.vw) return;
   const W = stageWrap.clientWidth - 12;
-  const maxH = Math.max(220, Math.min(innerHeight * 0.5, 560));
+  const maxH = stageWrap.clientHeight - 12;
   const ar = S.vw / S.vh;
   let w = W, h = w / ar;
   if (h > maxH) { h = maxH; w = h * ar; }
@@ -438,7 +493,7 @@ function cropMax() {
   S.crop = { x: Math.round((S.vw - s) / 2), y: Math.round((S.vh - s) / 2), s };
   placeCrop();
 }
-$('#bCropMax').onclick = () => { if (!S.loaded) return; cropMax(); cropChanged(true); };
+$('#bCropMax').onclick = () => { if (!S.loaded) return; cropMax(); cropChanged(true); commit(); };
 
 function toSrc(e) {
   const r = stage.getBoundingClientRect();
@@ -467,7 +522,7 @@ cropEl.addEventListener('pointermove', e => {
   }
   setCrop(x, y, s);
 });
-const endCrop = () => { if (cd) { cd = null; cropChanged(true); } };
+const endCrop = () => { if (cd) { cd = null; cropChanged(true); commit(); } };
 cropEl.addEventListener('pointerup', endCrop);
 cropEl.addEventListener('pointercancel', endCrop);
 cropEl.addEventListener('wheel', e => {
@@ -476,7 +531,7 @@ cropEl.addEventListener('wheel', e => {
   const c = S.crop, cx = c.x + c.s / 2, cy = c.y + c.s / 2;
   const s = clamp(c.s * (e.deltaY > 0 ? 0.96 : 1 / 0.96), 8, Math.min(S.vw, S.vh));
   setCrop(clamp(cx - s / 2, 0, S.vw - s), clamp(cy - s / 2, 0, S.vh - s), s);
-  clearTimeout(cropEl._t); cropEl._t = setTimeout(() => cropChanged(true), 150);
+  clearTimeout(cropEl._t); cropEl._t = setTimeout(() => { cropChanged(true); commit(); }, 150);
 }, { passive: false });
 function setCrop(x, y, s) {
   s = Math.round(s); x = Math.round(x); y = Math.round(y);
@@ -493,6 +548,7 @@ function cropChanged(final) {
 /* pipette */
 $('#kPick').onclick = () => setPicking(!S.picking);
 function setPicking(on) {
+  if (on) setPainting(null);
   S.picking = on;
   stageWrap.classList.toggle('picking', on);
   $('#kPick').classList.toggle('on', on);
@@ -674,7 +730,7 @@ function shiftRange(nf) {
 $('#rgL').onclick = e => shiftRange(e.shiftKey ? -10 : -1);
 $('#rgR').onclick = e => shiftRange(e.shiftKey ? 10 : 1);
 const frameCount = () => Math.max(1, Math.floor((S.outT - S.inT) * S.fps + 1e-6));
-function rangeChanged() { updateRangeInfo(); scheduleExtract(); }
+function rangeChanged() { updateRangeInfo(); scheduleExtract(); commit(); }
 
 async function buildStrip(id) {
   const c = $('#tlStrip');
@@ -722,9 +778,11 @@ async function extractFrames() {
   setProg('#fProg', 1);
   $('#fStat').textContent = n === MAX && frameCount() > MAX ? `limité à ${MAX} frames` : '';
   $('#fCount').textContent = `(${n})`;
-  if (!keep) distribute(false);
+  if (S.restoreMarkers) { S.markers = S.restoreMarkers.map(f => clamp(f, 0, n - 1)); S.nMarkers = S.markers.length; $('#mCount').value = S.nMarkers; S.restoreMarkers = null; }
+  else if (!keep) distribute(false);
   buildGrid();
   invalidate(0);
+  syncCur();
 }
 
 /* ---------- grille de frames + marqueurs ---------- */
@@ -802,10 +860,23 @@ addEventListener('pointermove', e => {
   if (e.clientY < r.top + 30) grid.scrollTop -= 14;
   else if (e.clientY > r.bottom - 30) grid.scrollTop += 14;
 });
-addEventListener('pointerup', () => { if (mDrag >= 0) { mDrag = -1; document.body.classList.remove('mdrag'); } });
+addEventListener('pointerup', () => { if (mDrag >= 0) { mDrag = -1; document.body.classList.remove('mdrag'); commit(); } });
 grid.addEventListener('dblclick', e => {
   const cell = e.target.closest('.cell');
-  if (cell && S.sel >= 0) moveMarker(S.sel, +cell.dataset.i);
+  if (cell && S.sel >= 0) { moveMarker(S.sel, +cell.dataset.i); commit(); }
+});
+grid.addEventListener('contextmenu', e => {
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  e.preventDefault();
+  const fi = +cell.dataset.i, b = e.target.closest('.badge');
+  const j = b ? +b.dataset.m : S.markers.lastIndexOf(fi);
+  if (j >= 0) {
+    if (S.markers.length <= 1) { status('Il faut garder au moins un marqueur.'); return; }
+    S.markers.splice(j, 1);
+    if (S.sel === j) S.sel = -1; else if (S.sel > j) S.sel--;
+  } else { S.markers.push(fi); S.sel = S.markers.length - 1; }
+  S.nMarkers = S.markers.length; $('#mCount').value = S.nMarkers;
+  renderMarkers(); commit();
 });
 grid.addEventListener('wheel', e => {
   const b = e.target.closest('.badge'); if (!b) return;
@@ -813,12 +884,13 @@ grid.addEventListener('wheel', e => {
   const j = +b.dataset.m; S.sel = j;
   moveMarker(j, S.markers[j] + (e.deltaY > 0 ? 1 : -1));
   renderMarkers();
+  clearTimeout(grid._t); grid._t = setTimeout(commit, 400);
 }, { passive: false });
 $('#mCount').onchange = () => {
   S.nMarkers = clamp(parseInt($('#mCount').value) || 1, 1, 999); $('#mCount').value = S.nMarkers;
-  distribute();
+  distribute(); commit();
 };
-$('#mDist').onclick = () => distribute();
+$('#mDist').onclick = () => { distribute(); commit(); };
 $('#mSort').onchange = () => { S.sortByTime = $('#mSort').checked; schedulePreview(); };
 $('#cellSz').oninput = () => document.documentElement.style.setProperty('--cell', $('#cellSz').value + 'px');
 
@@ -880,13 +952,50 @@ function downscale(c, out) {
   }
   return cur;
 }
-function processFrom(src, sx, sy, ss, out) {
-  const keyOn = S.key.on;
-  const res = S.smooth ? Math.max(out, Math.min(Math.round(ss), out * (keyOn ? 3 : 4))) : out;
-  const w = mk(res, res), wx = w.getContext('2d', { willReadFrequently: keyOn });
+const adjActive = () => !!(S.adj.bri || S.adj.con || S.adj.sat || S.adj.hue);
+function adjMatrix() {
+  const s = 1 + S.adj.sat / 100, h = S.adj.hue * Math.PI / 180, c = Math.cos(h), n = Math.sin(h);
+  const H = [.213 + c * .787 - n * .213, .715 - c * .715 - n * .715, .072 - c * .072 + n * .928,
+    .213 - c * .213 + n * .143, .715 + c * .285 + n * .140, .072 - c * .072 - n * .283,
+    .213 - c * .213 - n * .787, .715 - c * .715 + n * .715, .072 + c * .928 + n * .072];
+  const Q = [.213 + .787 * s, .715 - .715 * s, .072 - .072 * s, .213 - .213 * s, .715 + .285 * s, .072 - .072 * s, .213 - .213 * s, .715 - .715 * s, .072 + .928 * s];
+  const M = [];
+  for (let r = 0; r < 3; r++) for (let col = 0; col < 3; col++) { let v = 0; for (let k = 0; k < 3; k++) v += Q[r * 3 + k] * H[k * 3 + col]; M.push(v); }
+  return M;
+}
+function adjustImage(img) {
+  const d = img.data, M = adjMatrix(), bf = 1 + S.adj.bri / 100;
+  const cf = S.adj.con >= 0 ? 1 + S.adj.con / 50 : 1 + S.adj.con / 100;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    d[i] = ((M[0] * r + M[1] * g + M[2] * b) * bf - 128) * cf + 128;
+    d[i + 1] = ((M[3] * r + M[4] * g + M[5] * b) * bf - 128) * cf + 128;
+    d[i + 2] = ((M[6] * r + M[7] * g + M[8] * b) * bf - 128) * cf + 128;
+  }
+}
+function processFrom(src, scale, crop, out) {
+  const keyOn = S.key.on, adj = adjActive(), matte = keyOn && S.key.matte;
+  const pix = keyOn || adj;
+  const ss = crop.s * scale;
+  const res = S.smooth ? Math.max(out, Math.min(Math.round(ss), out * (pix ? 3 : 4))) : out;
+  const w = mk(res, res), wx = w.getContext('2d', { willReadFrequently: pix });
   wx.imageSmoothingEnabled = S.smooth; wx.imageSmoothingQuality = 'high';
-  wx.drawImage(src, sx, sy, ss, ss, 0, 0, res, res);
-  if (keyOn) { const id = wx.getImageData(0, 0, res, res); keyImage(id); wx.putImageData(id, 0, 0); }
+  wx.drawImage(src, crop.x * scale, crop.y * scale, ss, ss, 0, 0, res, res);
+  if (pix) {
+    const id = wx.getImageData(0, 0, res, res);
+    if (keyOn) keyImage(id);
+    if (adj && !matte) adjustImage(id);
+    wx.putImageData(id, 0, 0);
+  }
+  if (S.mask.on && S.mask.has) {
+    const ms = S.mask.scale;
+    wx.save(); wx.imageSmoothingEnabled = true;
+    wx.globalCompositeOperation = S.mask.invert ? 'destination-in' : 'destination-out';
+    wx.drawImage(maskC, crop.x * ms, crop.y * ms, crop.s * ms, crop.s * ms, 0, 0, res, res);
+    if (matte) { wx.globalCompositeOperation = 'destination-over'; wx.fillStyle = '#000'; wx.fillRect(0, 0, res, res); }
+    wx.restore();
+  }
   return res === out ? w : downscale(w, out);
 }
 
@@ -905,7 +1014,7 @@ function pvFrame(fi) {
   let c = pvCache.get(fi);
   if (!c) {
     const f = S.frames[fi], sc = S.thumbScale;
-    c = processFrom(f.c, S.crop.x * sc, S.crop.y * sc, S.crop.s * sc, S.out);
+    c = processFrom(f.c, sc, S.crop, S.out);
     pvCache.set(fi, c);
   }
   return c;
@@ -998,19 +1107,19 @@ $('#bExport').onclick = async () => {
   const rows = Math.ceil(n / cols);
   const sheet = mk(cols * out + (cols - 1) * gap, rows * out + (rows - 1) * gap), sx = sheet.getContext('2d');
   const btn = $('#bExport'); btn.disabled = true; btn.textContent = 'Création…'; setProg('#exProg', 0);
-  const frames = S.frames, crop = { ...S.crop }, info = [];
+  const frames = S.frames, crop = { ...S.crop }, info = [], procs = [];
   try {
     await extJob(async () => {
       for (let k = 0; k < n; k++) {
         const f = frames[ord[k].f];
         await seek(ext, f.t);
-        const c = processFrom(ext, crop.x, crop.y, crop.s, out);
+        procs.push(processFrom(ext, 1, crop, out));
         const col = k % cols, row = Math.floor(k / cols), x = col * (out + gap), y = row * (out + gap);
-        sx.drawImage(c, x, y);
         info.push({ index: k, marker: ord[k].j + 1, x, y, w: out, h: out, sourceTime: +f.t.toFixed(4), sourceFrame: Math.floor(f.t * S.exFps) });
         setProg('#exProg', (k + 1) / n);
       }
     });
+    procs.forEach((c, k) => sx.drawImage(c, info[k].x, info[k].y));
     const blob = await new Promise(r => sheet.toBlob(r, 'image/png'));
     resultUrls.forEach(u => URL.revokeObjectURL(u)); resultUrls = [];
     const url = URL.createObjectURL(blob); resultUrls.push(url);
@@ -1061,20 +1170,159 @@ function raf() {
   requestAnimationFrame(raf);
 }
 
+/* ---------- couleurs ---------- */
+[['#aBri', 'bri', '#vBri'], ['#aCon', 'con', '#vCon'], ['#aSat', 'sat', '#vSat'], ['#aHue', 'hue', '#vHue']].forEach(([id, k, v]) => {
+  $(id).oninput = () => { S.adj[k] = +$(id).value; $(v).textContent = $(id).value; invalidate(60); };
+});
+$('#aReset').onclick = () => {
+  [['#aBri', 'bri', '#vBri'], ['#aCon', 'con', '#vCon'], ['#aSat', 'sat', '#vSat'], ['#aHue', 'hue', '#vHue']].forEach(([id, k, v]) => { S.adj[k] = 0; $(id).value = 0; $(v).textContent = 0; paintRange($(id)); });
+  invalidate(0);
+};
+
+/* ---------- zone à ignorer ---------- */
+const maskC = $('#maskC'), mctx = maskC.getContext('2d', { willReadFrequently: true }), brushc = $('#brushc');
+function resetMask() {
+  S.mask.scale = Math.min(1, 1024 / Math.max(S.vw, S.vh));
+  maskC.width = Math.max(1, Math.round(S.vw * S.mask.scale)); maskC.height = Math.max(1, Math.round(S.vh * S.mask.scale));
+  mctx.clearRect(0, 0, maskC.width, maskC.height);
+  S.mask.has = false; S.mask.data = null; setPainting(null);
+}
+function maskVis() { maskC.style.display = (S.mask.on || S.mask.painting) ? 'block' : 'none'; }
+function setPainting(tool) {
+  if (tool) { setPicking(false); S.mask.tool = tool; S.mask.painting = true; if (!S.mask.on) { S.mask.on = true; $('#mOn').checked = true; } status('Peins sur la vidéo. Alt = retirer, Échap = terminer.'); }
+  else S.mask.painting = false;
+  stageWrap.classList.toggle('painting', S.mask.painting);
+  $('#mBrush').classList.toggle('on', S.mask.painting && S.mask.tool === 'brush');
+  $('#mRect').classList.toggle('on', S.mask.painting && S.mask.tool === 'rect');
+  if (!S.mask.painting) brushc.style.display = 'none';
+  maskVis();
+}
+$('#mBrush').onclick = () => { if (!S.loaded) return; setPainting(S.mask.painting && S.mask.tool === 'brush' ? null : 'brush'); };
+$('#mRect').onclick = () => { if (!S.loaded) return; setPainting(S.mask.painting && S.mask.tool === 'rect' ? null : 'rect'); };
+const setMode = m => { S.mask.mode = m; $('#mAdd').classList.toggle('sel', m === 'add'); $('#mSub').classList.toggle('sel', m === 'sub'); };
+$('#mAdd').onclick = () => setMode('add');
+$('#mSub').onclick = () => setMode('sub');
+$('#mSize').oninput = () => { S.mask.brush = +$('#mSize').value; $('#vMSize').textContent = S.mask.brush; };
+$('#mOn').onchange = () => { S.mask.on = $('#mOn').checked; maskVis(); invalidate(0); };
+$('#mInv').onchange = () => { S.mask.invert = $('#mInv').checked; invalidate(0); };
+$('#mClear').onclick = () => { mctx.clearRect(0, 0, maskC.width, maskC.height); S.mask.has = false; S.mask.data = null; commit(); invalidate(0); };
+const mpt = e => { const r = maskC.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * maskC.width, y: (e.clientY - r.top) / r.height * maskC.height }; };
+function dab(a, b, erase) {
+  const sz = S.mask.brush * S.mask.scale, dist = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(1, Math.ceil(dist / Math.max(1, sz / 4)));
+  mctx.save(); mctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; mctx.fillStyle = '#e0242f';
+  for (let i = 0; i <= steps; i++) { const t = i / steps; mctx.fillRect(a.x + (b.x - a.x) * t - sz / 2, a.y + (b.y - a.y) * t - sz / 2, sz, sz); }
+  mctx.restore();
+}
+function rectFill(a, b, erase) {
+  mctx.save(); mctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; mctx.fillStyle = '#e0242f';
+  mctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  mctx.restore();
+}
+let paint = null;
+maskC.addEventListener('pointerdown', e => {
+  if (!S.mask.painting) return;
+  e.preventDefault(); e.stopPropagation();
+  maskC.setPointerCapture(e.pointerId);
+  const p = mpt(e), erase = S.mask.mode === 'sub' || e.altKey;
+  paint = { p0: p, last: p, erase, snap: S.mask.tool === 'rect' ? mctx.getImageData(0, 0, maskC.width, maskC.height) : null };
+  if (S.mask.tool === 'brush') { dab(p, p, erase); S.mask.has = true; invalidate(60); }
+});
+maskC.addEventListener('pointermove', e => {
+  if (!paint) return;
+  const p = mpt(e);
+  if (S.mask.tool === 'brush') { dab(paint.last, p, paint.erase); paint.last = p; }
+  else { mctx.putImageData(paint.snap, 0, 0); rectFill(paint.p0, p, paint.erase); }
+  S.mask.has = true; invalidate(60);
+});
+const endPaint = () => { if (!paint) return; paint = null; S.mask.has = true; S.mask.data = mctx.getImageData(0, 0, maskC.width, maskC.height); commit(); invalidate(0); };
+maskC.addEventListener('pointerup', endPaint);
+maskC.addEventListener('pointercancel', endPaint);
+stage.addEventListener('pointermove', e => {
+  if (!S.mask.painting || S.mask.tool !== 'brush') { brushc.style.display = 'none'; return; }
+  const r = stage.getBoundingClientRect(), sz = S.mask.brush / S.vw * r.width;
+  Object.assign(brushc.style, { display: 'block', left: (e.clientX - r.left) + 'px', top: (e.clientY - r.top) + 'px', width: sz + 'px', height: sz + 'px' });
+});
+stage.addEventListener('pointerleave', () => brushc.style.display = 'none');
+
+/* ---------- annuler / rétablir ---------- */
+const hist = { u: [], r: [], cur: null, busy: false };
+const snapState = () => ({ m: [...S.markers], n: S.nMarkers, i: S.inT, o: S.outT, c: { ...S.crop }, k: S.mask.data });
+const sameState = (a, b) => a && b && a.i === b.i && a.o === b.o && a.k === b.k && a.n === b.n && a.c.x === b.c.x && a.c.y === b.c.y && a.c.s === b.c.s && a.m.join() === b.m.join();
+function updUndo() { $('#bUndo').disabled = !hist.u.length; $('#bRedo').disabled = !hist.r.length; }
+function commit() {
+  if (hist.busy || !S.loaded) return;
+  const st = snapState(); if (sameState(st, hist.cur)) return;
+  if (hist.cur) { hist.u.push(hist.cur); if (hist.u.length > 100) hist.u.shift(); }
+  hist.cur = st; hist.r = []; updUndo();
+}
+function syncCur() { if (!hist.busy) hist.cur = snapState(); updUndo(); }
+function restoreState(st) {
+  hist.busy = true;
+  const rangeChg = st.i !== S.inT || st.o !== S.outT;
+  S.inT = st.i; S.outT = st.o; S.crop = { ...st.c };
+  if (st.k !== S.mask.data) {
+    if (st.k) { mctx.putImageData(st.k, 0, 0); S.mask.has = true; } else { mctx.clearRect(0, 0, maskC.width, maskC.height); S.mask.has = false; }
+    S.mask.data = st.k;
+  }
+  placeCrop(); placeTimeline(); updateRangeInfo(); drawCells();
+  if (rangeChg) { S.restoreMarkers = [...st.m]; S.markers = [...st.m]; extractFrames(); }
+  else { S.markers = [...st.m]; S.nMarkers = st.n; $('#mCount').value = st.n; S.sel = -1; renderMarkers(); }
+  invalidate(0);
+  hist.busy = false; updUndo();
+}
+function undo() { if (!hist.u.length) return; hist.r.push(hist.cur); hist.cur = hist.u.pop(); restoreState(hist.cur); status('Annulé'); }
+function redo() { if (!hist.r.length) return; hist.u.push(hist.cur); hist.cur = hist.r.pop(); restoreState(hist.cur); status('Rétabli'); }
+$('#bUndo').onclick = undo;
+$('#bRedo').onclick = redo;
+
+/* ---------- zones redimensionnables ---------- */
+const VG_LIM = { stageWrap: [160, 1200], pvBox: [120, 900], grid: [100, 1600] };
+document.querySelectorAll('.vgrip').forEach(g => {
+  const el = document.getElementById(g.dataset.for), [mn, mx] = VG_LIM[g.dataset.for], key = 'spritecut_h_' + g.dataset.for;
+  const apply = h => { el.style.height = clamp(h, mn, mx) + 'px'; if (el === stageWrap) layoutStage(); if (el.id === 'pvBox') { sizePv(); drawPv(); } };
+  try { const v = parseFloat(localStorage.getItem(key)); if (v) apply(v); } catch (e) {}
+  let d = null;
+  g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); d = { y: e.clientY, h: el.offsetHeight }; g.classList.add('drag'); });
+  g.addEventListener('pointermove', e => { if (d) apply(d.h + e.clientY - d.y); });
+  const end = () => { if (!d) return; d = null; g.classList.remove('drag'); try { localStorage.setItem(key, el.offsetHeight); } catch (e) {} };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('dblclick', () => { try { localStorage.removeItem(key); } catch (e) {} el.style.height = ''; if (el.id === 'grid') el.style.height = '400px'; if (el === stageWrap) layoutStage(); if (el.id === 'pvBox') { sizePv(); drawPv(); } });
+});
+
+/* ---------- blocs repliables ---------- */
+document.querySelectorAll('[data-c]').forEach(box => {
+  const h = box.querySelector(':scope > h3');
+  const bd = document.createElement('div'); bd.className = 'bd';
+  while (h.nextSibling) bd.append(h.nextSibling);
+  box.append(bd);
+  const ch = document.createElement('button'); ch.className = 'chev'; ch.title = 'Réduire / déplier'; h.append(ch);
+  const key = 'spritecut_c_' + box.dataset.c;
+  let col = false; try { col = localStorage.getItem(key) === '1'; } catch (e) {}
+  const set = v => {
+    col = v; box.classList.toggle('collapsed', v); ch.textContent = v ? '▸' : '▾';
+    try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) {}
+    if (!v) requestAnimationFrame(() => { layoutStage(); layoutTimeline(); sizePv(); drawPv(); });
+  };
+  set(col);
+  h.addEventListener('click', e => { if (e.target.closest('input,label,select,button:not(.chev)')) return; set(!col); });
+});
+
 /* ---------- clavier ---------- */
 addEventListener('keydown', e => {
   if (e.target.matches('input[type=number],input[type=text],select')) return;
   const k = e.key;
+  if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
   if (k === ' ') { e.preventDefault(); togglePlay(); }
   else if ((k === 'ArrowLeft' || k === 'ArrowRight') && e.altKey) { e.preventDefault(); shiftRange((k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
-  else if ((k === 'ArrowLeft' || k === 'ArrowRight') && e.shiftKey && S.sel >= 0) { e.preventDefault(); moveMarker(S.sel, S.markers[S.sel] + (k === 'ArrowRight' ? 1 : -1)); renderMarkers(); cells[S.markers[S.sel]]?.d.scrollIntoView({ block: 'nearest' }); }
+  else if ((k === 'ArrowLeft' || k === 'ArrowRight') && e.shiftKey && S.sel >= 0) { e.preventDefault(); moveMarker(S.sel, S.markers[S.sel] + (k === 'ArrowRight' ? 1 : -1)); renderMarkers(); commit(); cells[S.markers[S.sel]]?.d.scrollIntoView({ block: 'nearest' }); }
   else if (k === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
   else if (k === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
   else if (k === 'i' || k === 'I') setInHere();
   else if (k === 'o' || k === 'O') setOutHere();
   else if (k === 'Home') { vid.pause(); showAt(S.inT + 0.5 / S.fps); }
   else if (k === 'End') { vid.pause(); showAt(S.outT - 0.5 / S.fps); }
-  else if (k === 'Escape') { setPicking(false); S.sel = -1; renderMarkers(); }
+  else if (k === 'Escape') { setPicking(false); setPainting(null); S.sel = -1; renderMarkers(); }
   else if (/^[1-9]$/.test(k) && +k <= S.markers.length) selectMarker(+k - 1, true);
 });
 
