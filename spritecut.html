@@ -63,8 +63,8 @@ body.dragover .empty{border-color:var(--acc);color:var(--txt)}
 .picking .stage{cursor:crosshair}
 .transport{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:10px}
 .time{font-variant-numeric:tabular-nums;background:var(--field);padding:6px 10px;min-width:210px;text-align:center}
-.tlScroll{overflow-x:auto;scrollbar-width:thin;overflow-y:hidden;margin-top:10px;background:#0b0b0b;border:1px solid var(--line)}
-.tlInner{position:relative;height:98px;min-width:100%;cursor:pointer;touch-action:none;user-select:none}
+.tlScroll{overflow-x:scroll;overflow-y:hidden;scrollbar-width:thin;overflow-y:hidden;margin-top:10px;background:#0b0b0b;border:1px solid var(--line)}
+.tlInner{position:relative;height:98px;margin:0 20px;cursor:pointer;touch-action:none;user-select:none}
 #tlTicks{position:absolute;left:0;top:0;height:22px}
 #tlStrip{position:absolute;left:0;top:24px;height:54px;width:100%;opacity:.9}
 .dim{position:absolute;top:22px;height:56px;background:rgba(0,0,0,.68);pointer-events:none}
@@ -575,7 +575,7 @@ $('#bMute').onclick = () => { S.muted = !S.muted; vid.muted = S.muted; $('#bMute
 const tlScroll = $('#tlScroll'), tlInner = $('#tlInner'), tlTicks = $('#tlTicks');
 const pct = t => (S.dur ? t / S.dur * 100 : 0) + '%';
 function layoutTimeline() {
-  tlInner.style.width = Math.min(30000, tlScroll.clientWidth * S.tlZoom) + 'px';
+  tlInner.style.width = Math.min(30000, tlScroll.clientWidth * S.tlZoom - 40) + 'px';
   drawTicks(); placeTimeline();
 }
 function placeTimeline() {
@@ -649,7 +649,7 @@ function setZoom(z, anchorX) {
   const tAnchor = S.dur ? xToT(ax) : 0;
   S.tlZoom = clamp(z, 1, 40); $('#tlZoom').value = S.tlZoom; paintRange($('#tlZoom'));
   layoutTimeline();
-  if (S.dur) tlScroll.scrollLeft = tAnchor / S.dur * tlInner.clientWidth - (ax - r.left);
+  if (S.dur) tlScroll.scrollLeft = 20 + tAnchor / S.dur * tlInner.clientWidth - (ax - r.left);
 }
 tlScroll.addEventListener('wheel', e => {
   if (!e.ctrlKey && !e.metaKey) return;
@@ -1054,7 +1054,7 @@ function raf() {
       lastCur = cur;
     }
     if (!vid.paused && tlScroll.scrollWidth > tlScroll.clientWidth) {
-      const x = t / S.dur * tlInner.clientWidth;
+      const x = 20 + t / S.dur * tlInner.clientWidth;
       if (x < tlScroll.scrollLeft || x > tlScroll.scrollLeft + tlScroll.clientWidth - 20) tlScroll.scrollLeft = x - 40;
     }
   }
