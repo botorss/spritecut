@@ -7,9 +7,10 @@
 <style>
 :root{--bg:#080808;--panel:#0e0e0e;--panel2:#141414;--btn:#303030;--btnh:#3d3d3d;--field:#161616;--line:#1c1c1c;--txt:#e6e6e6;--mut:#858585;--acc:#e0242f;--red:#ff5a61;--in:#3ddc84;--out:#ff6b6b;--ph:#ffd84d;--cell:96px;--mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 *,*::before,*::after{box-sizing:border-box;border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+html{color-scheme:dark}
 html,body{overflow-x:clip;margin:0;background:var(--bg);color:var(--txt);font:12px/1.5 var(--mono)}
 button,input,select{font:inherit;color:inherit;outline:none}
-button{background:var(--btn);border:0;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button{background:var(--btn);border:0;padding:6px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px}
 button:hover{background:var(--btnh)}
 button:focus-visible,button:active,button.on{outline:2px solid var(--red);outline-offset:-2px}
 button.sel{background:#505050;color:#fff}
@@ -17,6 +18,7 @@ button.pri{background:var(--acc);color:#fff}
 button.pri:hover{background:#f03a44}
 button.pri:focus-visible,button.pri:active,button.pri.on{outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
+input[type=number]::-webkit-inner-spin-button{opacity:.9;cursor:pointer}
 input[type=number],select{background:var(--field);border:0;padding:5px 6px;width:72px}
 input[type=number]:focus,select:focus,input[type=color]:focus{outline:2px solid var(--red);outline-offset:-2px}
 select{width:auto;background:var(--btn)}
@@ -43,9 +45,10 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:
 .fname{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 .sp{flex:1}
 .hint{color:var(--mut);font-size:11px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,40vw,680px);gap:12px;padding:12px 16px 16px;align-items:start}
-.col{min-width:0;display:flex;flex-direction:column;gap:12px}
-.panel{background:var(--panel);border:1px solid var(--line)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,40vw,680px);gap:0;padding:0;align-items:start}
+.col{min-width:0;display:flex;flex-direction:column;gap:0;border-right:1px solid #262626;min-height:calc(100vh - var(--hh,51px))}
+.col>.panel+.panel{border-top:1px solid #262626}
+.panel{background:var(--panel);border:0}
 .left{padding:12px;min-width:0}
 .stageWrap{position:relative;display:flex;justify-content:center;align-items:center;height:420px;background:#000;overflow:hidden;padding:6px}
 .stage{position:relative;overflow:hidden;display:none}
@@ -82,7 +85,7 @@ body.dragover .empty{border-color:var(--acc);color:var(--txt)}
 .ph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--ph)}
 .rinfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .grp{display:inline-flex;gap:2px;align-items:center}
-.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:56px;height:calc(100vh - 68px);overflow:hidden}
+.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:var(--hh,51px);height:calc(100vh - var(--hh,51px));overflow:hidden}
 .right>.box{flex:none}
 .opts{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
 h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:600}
@@ -137,6 +140,18 @@ h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
 .painting .crop{pointer-events:none;opacity:.35}
 .brushc{position:absolute;border:1px solid #fff;pointer-events:none;display:none;transform:translate(-50%,-50%);mix-blend-mode:difference}
 .hbtn{text-transform:none;letter-spacing:0;font-weight:400;padding:2px 8px}
+.ic{display:inline-flex}
+.ic svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+.ic.big svg{width:34px;height:34px;stroke-width:1.5}
+.ic.dim2{color:var(--mut)}
+.sw{width:14px;height:14px;display:block}
+.tip{position:fixed;z-index:200;pointer-events:none;background:#000;color:#e6e6e6;border:1px solid #333;padding:4px 8px;font-size:11px;max-width:340px;display:none;white-space:normal}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:100;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:var(--panel2);border:1px solid #2a2a2a;width:min(760px,92vw);max-height:86vh;overflow:auto;padding:14px 20px 18px}
+.mbox h4{color:var(--acc);margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.mbox ul{margin:0;padding-left:18px;color:#cfcfcf;line-height:1.85}
+.mbox ul.kl{list-style:none;padding-left:0;columns:2;column-gap:24px}
 kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)}
 @media (max-width:1000px){.app{grid-template-columns:1fr}.right{position:static;max-height:none}}
 </style>
@@ -144,19 +159,20 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
 <body>
 <header>
   <div class="logo">Sprite<b>Cut</b></div>
-  <button class="pri" id="btnOpen">Ouvrir une vidéo</button>
-  <button id="bUndo" title="Annuler (Ctrl+Z)" disabled>↶ Annuler</button>
-  <button id="bRedo" title="Rétablir (Ctrl+Y / Ctrl+Maj+Z)" disabled>↷ Rétablir</button>
+  <button class="pri" id="btnOpen" title="Ouvrir une vidéo"><span class="ic" data-i="open"></span>Ouvrir</button>
+  <button id="bUndo" title="Annuler (Ctrl+Z)" disabled><span class="ic" data-i="undo"></span></button>
+  <button id="bRedo" title="Rétablir (Ctrl+Y)" disabled><span class="ic" data-i="redo"></span></button>
   <input type="file" id="file" accept="video/*" hidden>
-  <span class="fname" id="fname">Aucune vidéo</span>
+  <span class="fname" id="fname"></span>
   <span class="sp"></span>
-  <span class="hint" id="status">Tout reste sur ton ordi, rien n'est envoyé.</span>
+  <span class="hint" id="status"></span>
+  <button id="bHelp" title="Aide (?)" style="min-width:30px;font-weight:700">?</button>
 </header>
 
 <div class="app">
  <div class="col">
   <section class="panel left" data-c="video">
-    <h3>Vidéo · timeline</h3>
+    <h3>Vidéo</h3>
     <div class="stageWrap" id="stageWrap">
       <div class="stage" id="stage">
         <video id="vid" playsinline muted preload="auto"></video>
@@ -165,21 +181,21 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
         <div class="cdim" id="cdT"></div><div class="cdim" id="cdB"></div><div class="cdim" id="cdL"></div><div class="cdim" id="cdR"></div>
         <div class="crop" id="crop"><i data-h="tl" class="tl"></i><i data-h="tr" class="tr"></i><i data-h="bl" class="bl"></i><i data-h="br" class="br"></i></div>
       </div>
-      <div class="empty" id="empty"><strong>Glisse une vidéo ici</strong><span>ou clique pour en choisir une (mp4, webm, mov…)</span></div>
+      <div class="empty" id="empty"><span class="ic big" data-i="open"></span><strong>Glisse une vidéo</strong></div>
     </div>
-    <div class="vgrip" data-for="stageWrap" title="Glisse pour agrandir / réduire">▼</div>
+    <div class="vgrip" data-for="stageWrap" title="Glisser pour redimensionner · double-clic = taille par défaut">▼</div>
 
     <div class="transport">
-      <button id="bGoIn" title="Aller au début de la sélection (Origine)">⇤</button>
+      <button id="bGoIn" title="Début de la sélection (Origine)">⇤</button>
       <button id="bPrev" title="Frame précédente (←)">◂</button>
       <button id="bPlay" class="pri" title="Lecture / pause (Espace)" style="min-width:46px">▶</button>
       <button id="bNext" title="Frame suivante (→)">▸</button>
-      <button id="bGoOut" title="Aller à la fin de la sélection (Fin)">⇥</button>
-      <span class="time" id="time">0:00.000 · frame 0</span>
-      <button id="bSetIn" title="Placer le début ici (I)"><b style="color:var(--in)">[</b> Début ici</button>
-      <button id="bSetOut" title="Placer la fin ici (O)">Fin ici <b style="color:var(--out)">]</b></button>
-      <button id="bLoop" class="on" title="Boucler la lecture sur la sélection">⟲ Boucle</button>
-      <button id="bMute" title="Activer / couper le son">🔇</button>
+      <button id="bGoOut" title="Fin de la sélection (Fin)">⇥</button>
+      <span class="time" id="time">0:00.000 · f0</span>
+      <button id="bSetIn" title="Placer le début ici (I)"><b style="color:var(--in)">[</b></button>
+      <button id="bSetOut" title="Placer la fin ici (O)"><b style="color:var(--out)">]</b></button>
+      <button id="bLoop" class="on" title="Boucler sur la sélection"><span class="ic" data-i="loop"></span></button>
+      <button id="bMute" title="Son"><span class="ic" data-i="mute"></span></button>
     </div>
 
     <div class="tlScroll" id="tlScroll">
@@ -188,48 +204,37 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
         <canvas id="tlStrip" width="1" height="1"></canvas>
         <div class="dim" id="dimL"></div><div class="dim" id="dimR"></div>
         <div class="tlRange" id="tlRange"></div>
-        <div class="tlGrip" id="tlGrip" title="Glisse pour décaler toute la plage">⇔ plage</div>
-        <div class="hdl in" id="hIn"><span>début</span></div>
-        <div class="hdl out" id="hOut"><span>fin</span></div>
+        <div class="tlGrip" id="tlGrip" title="Glisser pour décaler la plage">⇔</div>
+        <div class="hdl in" id="hIn"><span>in</span></div>
+        <div class="hdl out" id="hOut"><span>out</span></div>
         <div class="ph" id="ph"></div>
       </div>
     </div>
 
     <div class="rinfo">
-      <label>Début <input type="number" id="nIn" step="0.001" min="0"> s</label>
-      <label>Fin <input type="number" id="nOut" step="0.001" min="0"> s</label>
+      <label title="Début (s)"><b style="color:var(--in)">[</b><input type="number" id="nIn" step="0.001" min="0"></label>
+      <label title="Fin (s)"><b style="color:var(--out)">]</b><input type="number" id="nOut" step="0.001" min="0"></label>
       <span class="hint" id="rDur"></span>
-      <label>FPS <input type="number" id="nFps" step="0.001" min="1" max="240" value="30"></label>
-      <button id="bDetect" title="Détecter le nombre d'images par seconde de la vidéo">Détecter</button>
-      <span class="grp"><span class="hint" style="margin-right:6px">Décaler la plage</span><button id="rgL" title="Décaler la plage d'une frame à gauche (Alt+←) · Maj+clic = 10 frames">◂ 1f</button><button id="rgR" title="Décaler la plage d'une frame à droite (Alt+→) · Maj+clic = 10 frames">1f ▸</button></span>
+      <span class="grp" title="Décaler la plage (Alt+← / Alt+→, Maj = 10 frames)"><button id="rgL">◂1f</button><button id="rgR">1f▸</button></span>
+      <span class="grp"><label title="Images par seconde">fps<input type="number" id="nFps" step="0.001" min="1" max="240" value="30"></label><button id="bDetect" title="Détecter les fps"><span class="ic" data-i="gauge"></span></button></span>
+      <span class="grp"><span class="ic dim2" data-i="crop" title="Recadrage carré"></span><span class="hint" id="cropInfo">—</span><button id="bCropMax" title="Recadrage max centré"><span class="ic" data-i="max"></span></button></span>
       <span class="sp"></span>
-      <label>Zoom timeline <input type="range" id="tlZoom" min="1" max="40" step="0.5" value="1"></label>
-    </div>
-    <div class="rinfo">
-      <span class="hint">Recadrage carré :</span><span id="cropInfo">—</span>
-      <button id="bCropMax">Max centré</button>
-      <span class="hint">Déplace le carré sur la vidéo, tire les coins pour le redimensionner, molette = zoom.</span>
+      <label title="Zoom timeline (Ctrl+molette)"><span class="ic" data-i="zoom"></span><input type="range" id="tlZoom" min="1" max="40" step="0.5" value="1"></label>
     </div>
   </section>
 
  <section class="panel frames" data-c="frames">
   <h3>Frames <span id="fCount" style="text-transform:none;letter-spacing:0"></span></h3>
   <div class="ftools">
-    <label>Marqueurs <input type="number" id="mCount" value="8" min="1" max="999" style="width:60px"></label>
-    <button id="mDist">Répartir uniformément</button>
-    <label><input type="checkbox" id="mSort" checked> Lire dans l'ordre chronologique</label>
+    <label title="Nombre de marqueurs"><span class="ic" data-i="tag"></span><input type="number" id="mCount" value="8" min="1" max="999" style="width:60px"></label>
+    <button id="mDist" title="Répartir uniformément"><span class="ic" data-i="dist"></span></button>
+    <label title="Lire dans l'ordre chronologique"><input type="checkbox" id="mSort" checked><span class="ic" data-i="sort"></span></label>
     <span class="sp"></span>
     <div class="prog" id="fProg"><i></i></div><span class="hint" id="fStat"></span>
-    <label>Vignettes <input type="range" id="cellSz" min="48" max="220" value="96"></label>
+    <label title="Taille des vignettes"><span class="ic" data-i="grid"></span><input type="range" id="cellSz" min="48" max="220" value="96"></label>
   </div>
-  <div class="grid" id="grid" style="height:400px;max-height:none"><div class="hint" style="padding:20px">Charge une vidéo pour voir ses frames.</div></div>
-  <div class="vgrip" data-for="grid" title="Glisse pour agrandir / réduire">▼</div>
-  <div class="keys">
-    Glisse les pastilles numérotées pour déplacer les marqueurs · <kbd>molette</kbd> sur une pastille = ±1 frame ·
-    <kbd>double-clic</kbd> sur une frame = y mettre le marqueur sélectionné · <kbd>clic droit</kbd> = ajouter / supprimer un marqueur · <kbd>1</kbd>…<kbd>9</kbd> sélectionner un marqueur ·
-    <kbd>Maj</kbd>+<kbd>←</kbd>/<kbd>→</kbd> déplacer le marqueur sélectionné · <kbd>Espace</kbd> lecture ·
-    <kbd>←</kbd>/<kbd>→</kbd> frame par frame · <kbd>I</kbd>/<kbd>O</kbd> début/fin ici · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> décaler la plage (+<kbd>Maj</kbd> = 10) · <kbd>Ctrl</kbd>+<kbd>molette</kbd> sur la timeline = zoom · <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> annuler / rétablir
-  </div>
+  <div class="grid" id="grid" style="height:400px;max-height:none"></div>
+  <div class="vgrip" data-for="grid" title="Glisser pour redimensionner · double-clic = taille par défaut">▼</div>
 </section>
  </div>
 
@@ -237,62 +242,62 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
     <div class="box" data-c="preview">
       <h3>Aperçu <span class="sp"></span><span id="pvInfo" style="text-transform:none;letter-spacing:0"></span></h3>
       <div class="pv checker" id="pvBox"><canvas id="pvc" width="128" height="128"></canvas></div>
-      <div class="vgrip" data-for="pvBox" title="Glisse pour agrandir / réduire">▼</div>
+      <div class="vgrip" data-for="pvBox" title="Glisser pour redimensionner · double-clic = taille par défaut">▼</div>
       <div class="row">
         <button id="pvPrev" title="Image précédente">◂</button>
         <button id="pvPlay" class="on" title="Lecture / pause">❚❚</button>
         <button id="pvNext" title="Image suivante">▸</button>
-        <label>Vitesse <input type="number" id="pFps" value="12" min="1" max="120" style="width:54px"> fps</label>
-        <select id="pZoom" title="Zoom de l'aperçu"><option value="0">Ajuster</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
-        <select id="pBg" title="Fond de l'aperçu"><option value="checker">Damier</option><option value="black">Noir</option><option value="white">Blanc</option><option value="magenta">Magenta</option></select>
+        <label title="Vitesse de l'aperçu"><input type="number" id="pFps" value="12" min="1" max="120" style="width:54px">fps</label>
+        <select id="pZoom" title="Zoom"><option value="0">Ajuster</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+        <select id="pBg" title="Fond"><option value="checker">Damier</option><option value="black">Noir</option><option value="white">Blanc</option><option value="magenta">Magenta</option></select>
       </div>
       <div class="seq" id="seq"></div>
     </div>
 
     <div class="opts">
     <div class="box" data-c="size">
-      <h3>Taille de sortie</h3>
+      <h3>Taille</h3>
       <div class="row chips" id="sizeChips"></div>
       <div class="row">
-        <label>Personnalisée <input type="number" id="outSize" value="128" min="4" max="2048"> px</label>
+        <label title="Taille personnalisée"><input type="number" id="outSize" value="128" min="4" max="2048">px</label>
         <span class="hint" id="outInfo"></span>
+        <span class="sp"></span>
+        <label title="Lissage (décocher pour du pixel art net)"><input type="checkbox" id="smooth" checked>Lissage</label>
       </div>
-      <div class="row"><label><input type="checkbox" id="smooth" checked> Lissage (décocher = pixel art net)</label></div>
     </div>
 
     <div class="box" data-c="key">
-      <h3><label><input type="checkbox" id="kOn"> Supprimer le fond vert</label></h3>
+      <h3><label><input type="checkbox" id="kOn"> Fond vert</label></h3>
       <div class="row">
         <input type="color" id="kCol" value="#00ff00" title="Couleur à supprimer">
-        <button id="kPick" title="Clique ensuite sur le fond dans la vidéo">Pipette</button>
-        <button id="kAuto" title="Prend la couleur des coins du recadrage">Auto</button>
-        <button data-kc="#00ff00">Vert</button>
-        <button data-kc="#0047ff">Bleu</button>
+        <button id="kPick" title="Pipette : clique sur le fond dans la vidéo"><span class="ic" data-i="drop"></span></button>
+        <button id="kAuto" title="Auto : couleur des coins du recadrage"><span class="ic" data-i="wand"></span></button>
+        <button data-kc="#00ff00" title="Vert"><span class="sw" style="background:#00c040"></span></button>
+        <button data-kc="#0047ff" title="Bleu"><span class="sw" style="background:#0047ff"></span></button>
+        <span class="sp"></span>
+        <label title="Voir le masque (blanc = gardé)"><input type="checkbox" id="kMatte"><span class="ic" data-i="eye"></span></label>
       </div>
       <div class="sl"><label>Tolérance</label><input type="range" id="kSim" min="0" max="100" value="35"><span id="vSim">35</span></div>
-      <div class="sl"><label>Douceur des bords</label><input type="range" id="kSoft" min="0" max="100" value="15"><span id="vSoft">15</span></div>
-      <div class="sl"><label>Anti-débordement</label><input type="range" id="kSpill" min="0" max="100" value="50"><span id="vSpill">50</span></div>
-      <div class="sl"><label>Rognage contour</label><input type="range" id="kChoke" min="0" max="100" value="0"><span id="vChoke">0</span></div>
-      <div class="row"><label><input type="checkbox" id="kMatte"> Voir le masque (blanc = gardé)</label></div>
+      <div class="sl"><label>Douceur</label><input type="range" id="kSoft" min="0" max="100" value="15"><span id="vSoft">15</span></div>
+      <div class="sl"><label title="Supprime le reflet vert sur les bords">Anti-reflet</label><input type="range" id="kSpill" min="0" max="100" value="50"><span id="vSpill">50</span></div>
+      <div class="sl"><label title="Rogne le contour">Rognage</label><input type="range" id="kChoke" min="0" max="100" value="0"><span id="vChoke">0</span></div>
     </div>
 
     <div class="box" data-c="mask">
-      <h3><label><input type="checkbox" id="mOn"> Zone à ignorer</label></h3>
+      <h3><label><input type="checkbox" id="mOn"> Zone ignorée</label></h3>
       <div class="row">
-        <button id="mBrush" title="Peindre au pinceau sur la vidéo">Pinceau</button>
-        <button id="mRect" title="Tracer des rectangles sur la vidéo">Rectangle</button>
-        <span class="grp" style="margin-left:8px"><button id="mAdd" class="sel" title="Ajouter à la zone">Ajouter</button><button id="mSub" title="Retirer de la zone (ou Alt)">Retirer</button></span>
+        <button id="mBrush" title="Pinceau"><span class="ic" data-i="brush"></span></button>
+        <button id="mRect" title="Rectangle"><span class="ic" data-i="rect"></span></button>
+        <span class="grp" style="margin-left:8px"><button id="mAdd" class="sel" title="Ajouter"><span class="ic" data-i="plus"></span></button><button id="mSub" title="Retirer (ou Alt)"><span class="ic" data-i="minus"></span></button></span>
+        <span class="sp"></span>
+        <label title="Inverser : garder seulement la zone"><input type="checkbox" id="mInv"><span class="ic" data-i="invert"></span></label>
+        <button id="mClear" title="Tout effacer"><span class="ic" data-i="trash"></span></button>
       </div>
-      <div class="sl"><label>Taille pinceau</label><input type="range" id="mSize" min="2" max="300" value="40"><span id="vMSize">40</span></div>
-      <div class="row">
-        <label><input type="checkbox" id="mInv"> Inverser (garder seulement la zone)</label>
-        <button id="mClear">Tout effacer</button>
-      </div>
-      <p class="hint" style="margin:8px 0 0">Peins sur la vidéo ce qui doit toujours disparaître (pied, bord de toile, perche…). Alt = retirer, Échap = terminer.</p>
+      <div class="sl"><label>Pinceau</label><input type="range" id="mSize" min="2" max="300" value="40"><span id="vMSize">40</span></div>
     </div>
 
     <div class="box" data-c="adjust">
-      <h3>Couleurs <span class="sp"></span><button id="aReset" class="hbtn">Réinitialiser</button></h3>
+      <h3>Couleurs <span class="sp"></span><button id="aReset" class="hbtn" title="Réinitialiser"><span class="ic" data-i="reset"></span></button></h3>
       <div class="sl"><label>Luminosité</label><input type="range" id="aBri" min="-100" max="100" value="0"><span id="vBri">0</span></div>
       <div class="sl"><label>Contraste</label><input type="range" id="aCon" min="-100" max="100" value="0"><span id="vCon">0</span></div>
       <div class="sl"><label>Saturation</label><input type="range" id="aSat" min="-100" max="100" value="0"><span id="vSat">0</span></div>
@@ -300,17 +305,15 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
     </div>
 
     <div class="box" data-c="export">
-      <h3>Spritesheet</h3>
+      <h3>Export</h3>
       <div class="row">
-        <label>Disposition <select id="lay"><option value="row">1 ligne</option><option value="grid">Grille carrée</option><option value="col">1 colonne</option><option value="cols">Colonnes…</option></select></label>
-        <input type="number" id="cols" value="4" min="1" max="999" style="display:none;width:56px">
+        <select id="lay" title="Disposition"><option value="row">1 ligne</option><option value="grid">Grille</option><option value="col">1 colonne</option><option value="cols">Colonnes…</option></select>
+        <input type="number" id="cols" value="4" min="1" max="999" style="display:none;width:56px" title="Colonnes">
+        <label title="Espacement entre les images (px)"><span class="ic" data-i="gap"></span><input type="number" id="gap" value="0" min="0" max="64" style="width:50px"></label>
+        <label title="Exporter aussi un fichier JSON"><input type="checkbox" id="json">JSON</label>
       </div>
       <div class="row">
-        <label>Espacement <input type="number" id="gap" value="0" min="0" max="64" style="width:56px"> px</label>
-        <label><input type="checkbox" id="json"> + fichier JSON</label>
-      </div>
-      <div class="row">
-        <button class="pri" id="bExport" disabled>Créer la spritesheet</button>
+        <button class="pri" id="bExport" disabled title="Créer la spritesheet"><span class="ic" data-i="export"></span>Exporter</button>
         <div class="prog" id="exProg"><i></i></div>
       </div>
       <div class="result" id="result"></div>
@@ -319,7 +322,57 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
   </aside>
 </div>
 
-
+<div class="modal" id="help">
+  <div class="mbox">
+    <h3 style="cursor:default">Aide <span class="sp"></span><button id="helpX" title="Fermer (Échap)">✕</button></h3>
+    <h4>Vidéo</h4>
+    <ul>
+      <li>Glisse une vidéo sur la page ou clique sur <b>Ouvrir</b>. Rien n'est envoyé, tout reste sur ton ordi.</li>
+      <li>Le carré blanc sur la vidéo est le recadrage : déplace-le, tire ses coins, molette = zoom.</li>
+      <li>La barre ▼ sous la vidéo, l'aperçu et la grille les redimensionne ; double-clic = taille par défaut.</li>
+    </ul>
+    <h4>Timeline</h4>
+    <ul>
+      <li>Poignées <b style="color:var(--in)">in</b> / <b style="color:var(--out)">out</b> : début et fin de la plage, calées sur les frames.</li>
+      <li>Barre rouge ⇔ sous la timeline : glisse pour décaler toute la plage.</li>
+      <li>Clic ou glisser ailleurs dans la timeline : déplacer la tête de lecture.</li>
+      <li>fps détectés automatiquement, modifiables à la main.</li>
+    </ul>
+    <h4>Frames et marqueurs</h4>
+    <ul>
+      <li>Glisse une pastille numérotée pour déplacer un marqueur ; molette sur une pastille = ±1 frame.</li>
+      <li>Clic droit sur une frame = ajouter un marqueur ; clic droit sur une pastille = la supprimer.</li>
+      <li>Double-clic sur une frame = y placer le marqueur sélectionné.</li>
+      <li>Case chronologique cochée : l'animation suit l'ordre des frames ; décochée : l'ordre des numéros.</li>
+    </ul>
+    <h4>Fond vert et zone ignorée</h4>
+    <ul>
+      <li>Pipette : clique sur le fond dans la vidéo. Auto : prend la couleur dans les coins du recadrage.</li>
+      <li>Tolérance = quantité de vert supprimée, Douceur = bords progressifs, Anti-reflet = enlève le vert sur les contours, Rognage = rétrécit le contour.</li>
+      <li>L'œil affiche le masque (blanc = gardé, noir = supprimé).</li>
+      <li>Zone ignorée : peins au pinceau ou au rectangle ce qui doit toujours disparaître. + / − = ajouter / retirer (Alt = retirer). Reclique sur l'outil pour sortir.</li>
+    </ul>
+    <h4>Export</h4>
+    <ul>
+      <li>Les images sont exportées dans l'ordre de l'aperçu, à la taille choisie, en PNG transparent.</li>
+      <li>La spritesheet est recalculée à partir de la vidéo en pleine résolution.</li>
+    </ul>
+    <h4>Raccourcis</h4>
+    <ul class="kl">
+      <li><kbd>Espace</kbd> lecture / pause</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> frame par frame</li>
+      <li><kbd>I</kbd> <kbd>O</kbd> début / fin ici</li>
+      <li><kbd>Origine</kbd> <kbd>Fin</kbd> aller au début / à la fin de la plage</li>
+      <li><kbd>Alt</kbd>+<kbd>←</kbd> <kbd>→</kbd> décaler la plage (+<kbd>Maj</kbd> = 10)</li>
+      <li><kbd>1</kbd>…<kbd>9</kbd> sélectionner un marqueur</li>
+      <li><kbd>Maj</kbd>+<kbd>←</kbd> <kbd>→</kbd> déplacer le marqueur sélectionné</li>
+      <li><kbd>Ctrl</kbd>+<kbd>molette</kbd> zoom timeline</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> annuler / rétablir</li>
+      <li><kbd>Échap</kbd> sortir de la pipette / du masquage / fermer l'aide</li>
+      <li><kbd>?</kbd> ouvrir l'aide</li>
+    </ul>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -348,6 +401,70 @@ const S = {
   adj: { bri: 0, con: 0, sat: 0, hue: 0 },
   restoreMarkers: null
 };
+
+/* ---------- icônes ---------- */
+const ICONS = {
+  open: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>',
+  loop: '<path d="M17 3l3 3-3 3"/><path d="M4 11V8a2 2 0 0 1 2-2h14"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v3a2 2 0 0 1-2 2H4"/>',
+  mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  sound: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+  crop: '<path d="M6 2v16h16"/><path d="M2 6h16v16"/>',
+  max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  zoom: '<path d="M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM21 21l-6-6M7 10h6M10 7v6"/>',
+  tag: '<path d="M3 3h9l9 9-9 9-9-9z"/><path d="M8 8h.01"/>',
+  dist: '<path d="M4 4v16M12 4v16M20 4v16"/>',
+  sort: '<path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6h7M14 12h5M14 18h3"/>',
+  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  drop: '<path d="M14 4l6 6M17 2l5 5-3 3-5-5z"/><path d="M15 9l-9 9-3 3v-3l9-9"/>',
+  wand: '<path d="M4 20L16 8"/><path d="M15 3v3M20 8h-3M19 4l-2 2M11 4l1 2M20 12l-2-1"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"/>',
+  brush: '<path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12l-3 9 9-3"/>',
+  rect: '<path d="M4 6h16v12H4z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  invert: '<path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 3v5.5h5.5"/>',
+  gap: '<path d="M4 4v16M20 4v16M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+  export: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'
+};
+const svgI = n => `<svg viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
+const icon = n => `<span class="ic">${svgI(n)}</span>`;
+document.querySelectorAll('.ic[data-i]').forEach(e => e.innerHTML = svgI(e.dataset.i));
+
+/* infobulles rapides */
+const TIP_DELAY = 500;
+const tipEl = document.createElement('div'); tipEl.className = 'tip'; document.body.append(tipEl);
+let tipT = 0, tipFor = null;
+const hideTip = () => { clearTimeout(tipT); tipT = 0; tipFor = null; tipEl.style.display = 'none'; };
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest && e.target.closest('[title],[data-tip]');
+  if (!el) return;
+  if (el.hasAttribute('title')) { el.dataset.tip = el.getAttribute('title'); el.removeAttribute('title'); }
+  if (el === tipFor || !el.dataset.tip || e.buttons) return;
+  hideTip(); tipFor = el;
+  tipT = setTimeout(() => {
+    if (tipFor !== el || !el.isConnected) return;
+    tipEl.textContent = el.dataset.tip; tipEl.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 6;
+    if (y + h > innerHeight - 4) y = r.top - h - 6;
+    tipEl.style.left = clamp(x, 4, innerWidth - w - 4) + 'px'; tipEl.style.top = Math.max(4, y) + 'px';
+  }, TIP_DELAY);
+});
+document.addEventListener('pointerout', e => { if (tipFor && !tipFor.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener('pointerdown', hideTip, true);
+document.addEventListener('wheel', hideTip, { passive: true, capture: true });
+
+/* aide */
+const helpEl = document.getElementById('help');
+const setHelp = on => helpEl.classList.toggle('open', on);
+document.getElementById('bHelp').onclick = () => setHelp(true);
+document.getElementById('helpX').onclick = () => setHelp(false);
+helpEl.addEventListener('pointerdown', e => { if (e.target === helpEl) setHelp(false); });
 
 /* ---------- utilitaires ---------- */
 function fmt(t) { t = Math.max(0, t || 0); const m = Math.floor(t / 60); const s = t - m * 60; return m + ':' + s.toFixed(3).padStart(6, '0'); }
@@ -398,11 +515,11 @@ async function loadFile(f) {
   S.url = URL.createObjectURL(f);
   S.name = f.name.replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '_') || 'sprite';
   $('#fname').textContent = f.name;
-  status('Chargement…');
+  status('…');
   vid.pause();
   vid.src = S.url; ext.src = S.url;
   try { await Promise.all([meta(vid), meta(ext)]); }
-  catch (e) { status('Format vidéo non lu par ce navigateur (essaie un mp4 H.264 ou un webm).'); return; }
+  catch (e) { status('⚠ format non lu (essaie mp4 / webm)'); return; }
   if (id !== S.loadId) return;
   let d = vid.duration;
   if (!isFinite(d)) { await seek(ext, 1e7); d = ext.duration; if (!isFinite(d)) d = ext.currentTime; }
@@ -414,12 +531,12 @@ async function loadFile(f) {
   S.loaded = true;
   $('#bExport').disabled = false;
   layoutStage();
-  status(`${S.vw}×${S.vh} · ${d.toFixed(2)} s · détection des FPS…`);
+  status(`${S.vw}×${S.vh} · ${d.toFixed(2)}s`);
   const fps = await detectFps();
   if (id !== S.loadId) return;
   if (fps) S.fps = fps;
   $('#nFps').value = S.fps;
-  status(`${S.vw}×${S.vh} · ${d.toFixed(2)} s · ${fps ? S.fps + ' fps détectés' : 'FPS non détectés, 30 par défaut'}`);
+  status(`${S.vw}×${S.vh} · ${d.toFixed(2)}s · ${S.fps} fps${fps ? '' : ' ?'}`);
   vid.currentTime = 0.5 / S.fps;
   layoutTimeline(); updateRangeInfo();
   buildStrip(id);
@@ -456,10 +573,10 @@ function detectFps() {
 }
 $('#bDetect').onclick = async () => {
   if (!S.loaded) return;
-  status('Détection des FPS…');
+  
   const f = await detectFps();
-  if (f) { S.fps = f; $('#nFps').value = f; status(f + ' fps détectés'); fpsChanged(); }
-  else status('Impossible de détecter les FPS sur ce navigateur, entre-les à la main.');
+  if (f) { S.fps = f; $('#nFps').value = f; fpsChanged(); }
+  else status('⚠ fps non détectés');
 };
 $('#nFps').onchange = () => { const v = parseFloat($('#nFps').value); if (v > 0) { S.fps = v; fpsChanged(); } };
 function fpsChanged() { drawTicks(); updateRangeInfo(); scheduleExtract(); }
@@ -485,7 +602,7 @@ function placeCrop() {
   Object.assign($('#cdB').style, { left: 0, right: 0, top: (Y + H) + '%', bottom: 0 });
   Object.assign($('#cdL').style, { left: 0, width: X + '%', top: Y + '%', height: H + '%' });
   Object.assign($('#cdR').style, { left: (X + W) + '%', right: 0, top: Y + '%', height: H + '%' });
-  $('#cropInfo').textContent = `${s}×${s} px à (${x}, ${y})`;
+  $('#cropInfo').textContent = `${s}² ${x},${y}`;
   updateOutInfo();
 }
 function cropMax() {
@@ -552,13 +669,12 @@ function setPicking(on) {
   S.picking = on;
   stageWrap.classList.toggle('picking', on);
   $('#kPick').classList.toggle('on', on);
-  if (on) status('Pipette : clique sur le fond à supprimer dans la vidéo (Échap pour annuler)');
 }
 stage.addEventListener('pointerdown', e => {
   if (!S.picking) return;
   const p = toSrc(e);
   setKeyColor(sampleVideo(vid, p.x, p.y, 2));
-  setPicking(false); status('Couleur prise.');
+  setPicking(false);
 });
 function sampleVideo(v, x, y, r) {
   const n = r * 2 + 1, c = mk(n, n), ctx = c.getContext('2d', { willReadFrequently: true });
@@ -579,7 +695,7 @@ $('#kAuto').onclick = () => {
     const dist = g.reduce((a, p) => a + Math.hypot(p[0] - avg[0], p[1] - avg[1], p[2] - avg[2]), 0);
     if (dist < bd) { bd = dist; best = avg.map(Math.round); }
   }
-  setKeyColor(best); status('Couleur du fond prise dans les coins du recadrage.');
+  setKeyColor(best);
 };
 function setKeyColor(rgb) {
   S.key.color = rgb; S.key.on = true; $('#kOn').checked = true;
@@ -625,7 +741,7 @@ function setOutHere() {
 $('#bSetIn').onclick = setInHere;
 $('#bSetOut').onclick = setOutHere;
 $('#bLoop').onclick = () => { S.loop = !S.loop; $('#bLoop').classList.toggle('on', S.loop); };
-$('#bMute').onclick = () => { S.muted = !S.muted; vid.muted = S.muted; $('#bMute').textContent = S.muted ? '🔇' : '🔊'; };
+$('#bMute').onclick = () => { S.muted = !S.muted; vid.muted = S.muted; $('#bMute').innerHTML = icon(S.muted ? 'mute' : 'sound'); };
 
 /* ---------- timeline ---------- */
 const tlScroll = $('#tlScroll'), tlInner = $('#tlInner'), tlTicks = $('#tlTicks');
@@ -716,7 +832,7 @@ tlScroll.addEventListener('wheel', e => {
 function updateRangeInfo() {
   $('#nIn').value = S.inT.toFixed(3);
   $('#nOut').value = S.outT.toFixed(3);
-  $('#rDur').textContent = `durée ${(S.outT - S.inT).toFixed(3)} s · ${frameCount()} frames`;
+  $('#rDur').textContent = `${(S.outT - S.inT).toFixed(3)}s · ${frameCount()}f`;
 }
 $('#nIn').onchange = () => { const v = parseFloat($('#nIn').value); if (!isNaN(v)) { S.inT = clamp(snap(v), 0, S.outT - 1 / S.fps); placeTimeline(); rangeChanged(); } };
 $('#nOut').onchange = () => { let v = parseFloat($('#nOut').value); if (!isNaN(v)) { v = snap(v); if (S.dur - v < 0.5 / S.fps) v = S.dur; S.outT = clamp(v, S.inT + 1 / S.fps, S.dur); placeTimeline(); rangeChanged(); } };
@@ -759,7 +875,7 @@ async function extractFrames() {
   const cap = n <= 150 ? 480 : n <= 400 ? 360 : 240;
   const sc = Math.min(1, cap / Math.max(S.vw, S.vh));
   const tw = Math.max(1, Math.round(S.vw * sc)), th = Math.max(1, Math.round(S.vh * sc));
-  $('#fStat').textContent = 'extraction…'; setProg('#fProg', 0);
+  $('#fStat').textContent = '…'; setProg('#fProg', 0);
   const frames = [];
   const ok = await extJob(async () => {
     for (let i = 0; i < n; i++) {
@@ -871,7 +987,7 @@ grid.addEventListener('contextmenu', e => {
   const fi = +cell.dataset.i, b = e.target.closest('.badge');
   const j = b ? +b.dataset.m : S.markers.lastIndexOf(fi);
   if (j >= 0) {
-    if (S.markers.length <= 1) { status('Il faut garder au moins un marqueur.'); return; }
+    if (S.markers.length <= 1) { status('⚠ 1 marqueur minimum'); return; }
     S.markers.splice(j, 1);
     if (S.sel === j) S.sel = -1; else if (S.sel > j) S.sel--;
   } else { S.markers.push(fi); S.sel = S.markers.length - 1; }
@@ -1050,7 +1166,7 @@ function drawPv() {
   S.pIdx = ((S.pIdx % ord.length) + ord.length) % ord.length;
   const o = ord[S.pIdx];
   ctx.drawImage(pvFrame(o.f), 0, 0);
-  $('#pvInfo').textContent = `${S.pIdx + 1}/${ord.length} · marqueur ${o.j + 1} · frame ${o.f + 1}`;
+  $('#pvInfo').textContent = `${S.pIdx + 1}/${ord.length} · #${o.j + 1} · f${o.f + 1}`;
   [...$('#seq').children].forEach((el, k) => el.classList.toggle('cur', k === S.pIdx));
 }
 function pvTick() {
@@ -1078,9 +1194,9 @@ function setOut(s) {
   updateOutInfo(); sizePv(); invalidate(0);
 }
 function updateOutInfo() {
-  let t = `→ ${S.out}×${S.out} px`;
-  if (S.crop.s && S.out > S.crop.s) t += ' (agrandi, le recadrage est plus petit)';
-  $('#outInfo').textContent = t;
+  const up = S.crop.s && S.out > S.crop.s;
+  $('#outInfo').textContent = up ? '⚠ agrandi' : '';
+  $('#outInfo').title = up ? 'La taille de sortie est plus grande que le recadrage' : '';
 }
 $('#outSize').onchange = () => setOut(parseInt($('#outSize').value));
 $('#smooth').onchange = () => { S.smooth = $('#smooth').checked; invalidate(0); };
@@ -1100,13 +1216,13 @@ $('#gap').onchange = () => { S.gap = clamp(parseInt($('#gap').value) || 0, 0, 64
 $('#json').onchange = () => { S.json = $('#json').checked; };
 let resultUrls = [];
 $('#bExport').onclick = async () => {
-  if (!S.frames.length) { status('Attends la fin de l\'extraction des frames.'); return; }
+  if (!S.frames.length) { status('…'); return; }
   const ord = order(), n = ord.length, out = S.out, gap = S.gap;
   if (!n) return;
   const cols = S.layout === 'row' ? n : S.layout === 'col' ? 1 : S.layout === 'grid' ? Math.ceil(Math.sqrt(n)) : clamp(S.cols, 1, n);
   const rows = Math.ceil(n / cols);
   const sheet = mk(cols * out + (cols - 1) * gap, rows * out + (rows - 1) * gap), sx = sheet.getContext('2d');
-  const btn = $('#bExport'); btn.disabled = true; btn.textContent = 'Création…'; setProg('#exProg', 0);
+  const btn = $('#bExport'); btn.disabled = true; btn.innerHTML = icon('export') + '…'; setProg('#exProg', 0);
   const frames = S.frames, crop = { ...S.crop }, info = [], procs = [];
   try {
     await extJob(async () => {
@@ -1129,21 +1245,21 @@ $('#bExport').onclick = async () => {
     const img = new Image(); img.src = url; wrap.append(img); res.append(wrap);
     const row = document.createElement('div'); row.className = 'row';
     const a = document.createElement('a'); a.href = url; a.download = base + '.png';
-    const b = document.createElement('button'); b.className = 'pri'; b.textContent = '⬇ Télécharger le PNG'; a.append(b); row.append(a);
+    const b = document.createElement('button'); b.className = 'pri'; b.innerHTML = icon('export') + 'PNG'; b.title = 'Télécharger la spritesheet'; a.append(b); row.append(a);
     if (S.json) {
       const j = { image: base + '.png', frameWidth: out, frameHeight: out, frames: n, columns: cols, rows, spacing: gap, fps: S.pfps, sheetWidth: sheet.width, sheetHeight: sheet.height, source: { file: $('#fname').textContent, crop, videoFps: S.exFps }, sprites: info };
       const ju = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' })); resultUrls.push(ju);
       const a2 = document.createElement('a'); a2.href = ju; a2.download = base + '.json';
-      const b2 = document.createElement('button'); b2.textContent = '⬇ JSON'; a2.append(b2); row.append(a2);
+      const b2 = document.createElement('button'); b2.innerHTML = icon('export') + 'JSON'; a2.append(b2); row.append(a2);
     }
-    const sp = document.createElement('span'); sp.className = 'hint'; sp.textContent = `${sheet.width}×${sheet.height} px · ${cols}×${rows}`; row.append(sp);
+    const sp = document.createElement('span'); sp.className = 'hint'; sp.textContent = `${sheet.width}×${sheet.height} · ${cols}×${rows}`; row.append(sp);
     res.append(row);
     a.click();
-    status('Spritesheet créée : ' + base + '.png');
+    status('✓ ' + base + '.png');
   } catch (e) {
-    console.error(e); status('Erreur pendant la création : ' + e.message);
+    console.error(e); status('⚠ ' + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = 'Créer la spritesheet';
+    btn.disabled = false; btn.innerHTML = icon('export') + 'Exporter';
   }
 };
 
@@ -1154,7 +1270,7 @@ function raf() {
     const t = vid.currentTime;
     if (S.loop && !vid.paused && (t >= S.outT || t < S.inT - 0.05)) vid.currentTime = S.inT + 0.0005;
     $('#ph').style.left = pct(t);
-    $('#time').textContent = `${fmt(t)} · frame ${frameOf(t)}`;
+    $('#time').textContent = `${fmt(t)} · f${frameOf(t)}`;
     const k = Math.floor((t - S.exIn) * S.exFps + 1e-6);
     const cur = k >= 0 && k < cells.length ? k : -1;
     if (cur !== lastCur) {
@@ -1189,7 +1305,7 @@ function resetMask() {
 }
 function maskVis() { maskC.style.display = (S.mask.on || S.mask.painting) ? 'block' : 'none'; }
 function setPainting(tool) {
-  if (tool) { setPicking(false); S.mask.tool = tool; S.mask.painting = true; if (!S.mask.on) { S.mask.on = true; $('#mOn').checked = true; } status('Peins sur la vidéo. Alt = retirer, Échap = terminer.'); }
+  if (tool) { setPicking(false); S.mask.tool = tool; S.mask.painting = true; if (!S.mask.on) { S.mask.on = true; $('#mOn').checked = true; } }
   else S.mask.painting = false;
   stageWrap.classList.toggle('painting', S.mask.painting);
   $('#mBrush').classList.toggle('on', S.mask.painting && S.mask.tool === 'brush');
@@ -1270,8 +1386,8 @@ function restoreState(st) {
   invalidate(0);
   hist.busy = false; updUndo();
 }
-function undo() { if (!hist.u.length) return; hist.r.push(hist.cur); hist.cur = hist.u.pop(); restoreState(hist.cur); status('Annulé'); }
-function redo() { if (!hist.r.length) return; hist.u.push(hist.cur); hist.cur = hist.r.pop(); restoreState(hist.cur); status('Rétabli'); }
+function undo() { if (!hist.u.length) return; hist.r.push(hist.cur); hist.cur = hist.u.pop(); restoreState(hist.cur); }
+function redo() { if (!hist.r.length) return; hist.u.push(hist.cur); hist.cur = hist.r.pop(); restoreState(hist.cur); }
 $('#bUndo').onclick = undo;
 $('#bRedo').onclick = redo;
 
@@ -1311,6 +1427,8 @@ document.querySelectorAll('[data-c]').forEach(box => {
 addEventListener('keydown', e => {
   if (e.target.matches('input[type=number],input[type=text],select')) return;
   const k = e.key;
+  if (helpEl.classList.contains('open')) { if (k === 'Escape' || k === '?') setHelp(false); return; }
+  if (k === '?') { setHelp(true); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
   if (k === ' ') { e.preventDefault(); togglePlay(); }
@@ -1326,7 +1444,9 @@ addEventListener('keydown', e => {
   else if (/^[1-9]$/.test(k) && +k <= S.markers.length) selectMarker(+k - 1, true);
 });
 
-addEventListener('resize', () => { layoutStage(); layoutTimeline(); sizePv(); drawPv(); });
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+setHH();
+addEventListener('resize', () => { setHH(); layoutStage(); layoutTimeline(); sizePv(); drawPv(); });
 function paintRange(r) { const mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty('--p', ((r.value - mn) / (mx - mn) * 100) + '%'); }
 document.querySelectorAll('input[type=range]').forEach(paintRange);
 addEventListener('input', e => { if (e.target.type === 'range') paintRange(e.target); });
