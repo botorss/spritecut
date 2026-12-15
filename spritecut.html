@@ -165,6 +165,34 @@ h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
 .lane{position:absolute;height:13px;line-height:13px;font-size:9px;color:#fff;padding:0 4px;overflow:hidden;white-space:nowrap;opacity:.55;cursor:pointer;z-index:2}
 .lane:hover{opacity:1}
 .tabs .tab i.dot{width:8px;height:8px;display:inline-block;margin-right:6px}
+.mtabs{margin-left:8px}
+.mtabs button.sel{background:#505050;color:#fff}
+.hbApp{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,440px);align-items:start}
+.hbMain{padding:12px;border-right:1px solid #262626;min-height:calc(100vh - var(--hh,51px))}
+.hbWrap{height:calc(100vh - var(--hh,51px) - 230px);min-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hbStage{position:relative;touch-action:none;cursor:crosshair;outline:1px solid #555}
+.hbStage canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#hbBoxes{position:absolute;inset:0}
+.hbx{position:absolute;border:1px solid #3b82f6;background:rgba(59,130,246,.22);cursor:move}
+.hbx.hit{border-color:#ff8a00;background:rgba(255,138,0,.3)}
+.hbx.off{pointer-events:none;opacity:.45}
+.hbx.on{border:2px solid #fff}
+.hbStage[data-t=hit]{cursor:cell}
+.hbx span{position:absolute;left:0;top:0;font-size:10px;color:#fff;background:rgba(0,0,0,.65);padding:0 3px;pointer-events:none}
+.hbx i{display:none;position:absolute;width:10px;height:10px;background:#fff}
+.hbx.on i{display:block}
+.hbx i.tl{left:-6px;top:-6px;cursor:nwse-resize}.hbx i.tr{right:-6px;top:-6px;cursor:nesw-resize}
+.hbx i.bl{left:-6px;bottom:-6px;cursor:nesw-resize}.hbx i.br{right:-6px;bottom:-6px;cursor:nwse-resize}
+.hbo{position:absolute;border:1px dashed rgba(59,130,246,.9);pointer-events:none}
+.hbo.hit{border-color:rgba(255,138,0,.95)}
+.hbStrip{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.hbStrip div{cursor:pointer;position:relative}
+.hbStrip canvas{width:64px;height:64px;display:block;border:2px solid transparent}
+.hbStrip div.cur canvas{border-color:var(--red)}
+.hbStrip div.hh::before{content:"";position:absolute;right:4px;bottom:4px;width:8px;height:8px;background:#ff8a00}
+.hbStrip div.ed::after{content:"✎";position:absolute;right:4px;top:2px;font-size:10px;color:#2ecc71}
+.hbStrip b{position:absolute;left:2px;bottom:2px;font-size:9px;background:rgba(0,0,0,.7);color:#fff;padding:0 3px;font-weight:400}
+.hbSide{padding:12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:var(--hh,51px)}
 .tip{position:fixed;z-index:200;pointer-events:none;background:#000;color:#e6e6e6;border:1px solid #333;padding:4px 8px;font-size:11px;max-width:340px;display:none;white-space:normal}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:100;align-items:center;justify-content:center}
 .modal.open{display:flex}
@@ -179,10 +207,12 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
 <body>
 <header>
   <div class="logo">Sprite<b>Cut</b></div>
-  <button class="pri" id="btnOpen" title="Ouvrir une vidéo"><span class="ic" data-i="open"></span>Ouvrir</button>
+  <span class="grp mtabs"><button id="tabSprite" class="sel" title="Découpe vidéo → spritesheet">Sprite</button><button id="tabHb" title="Hitbox : rectangles de collision par frame">Hitbox</button></span>
+  <button class="pri" id="btnOpen" title="Ouvrir une vidéo ou un projet .spritecut"><span class="ic" data-i="open"></span>Ouvrir</button>
+  <button id="bSave" title="Enregistrer le projet (Ctrl+S)" disabled><span class="ic" data-i="save"></span></button>
   <button id="bUndo" title="Annuler (Ctrl+Z)" disabled><span class="ic" data-i="undo"></span></button>
   <button id="bRedo" title="Rétablir (Ctrl+Y)" disabled><span class="ic" data-i="redo"></span></button>
-  <input type="file" id="file" accept="video/*" hidden>
+  <input type="file" id="file" accept="video/*,.spritecut,.json" hidden>
   <span class="fname" id="fname"></span>
   <span class="sp"></span>
   <span class="hint" id="status"></span>
@@ -390,6 +420,76 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
   </aside>
 </div>
 
+<div class="hbApp" id="hbApp" style="display:none">
+  <section class="panel hbMain">
+    <h3 style="cursor:default">
+      <select id="hbAnimSel" title="Animation"></select>
+      <span class="sp"></span><span id="hbInfo" style="text-transform:none;letter-spacing:0"></span>
+    </h3>
+    <div class="hbWrap" id="hbWrap"><div class="hbStage checker" id="hbStage"><canvas id="hbC" width="128" height="128"></canvas><div id="hbBoxes"></div></div></div>
+    <div class="row">
+      <button id="hbPrev" title="Frame précédente (← ou ,)">◂</button>
+      <button id="hbPlay" title="Lecture / pause (Espace)">▶</button>
+      <button id="hbNext" title="Frame suivante (→ ou .)">▸</button>
+      <span class="hint">Glisser dans le vide = nouveau rectangle · glisser un rectangle = déplacer · coins = redimensionner · Suppr = effacer</span>
+    </div>
+    <div class="hbStrip" id="hbStrip"></div>
+  </section>
+  <aside class="panel hbSide">
+    <div class="box" data-c="hbpv">
+      <h3>Aperçu <span class="sp"></span><span id="hbPvInfo" style="text-transform:none;letter-spacing:0"></span></h3>
+      <div class="pv checker" id="hbPvBox" style="height:280px"><canvas id="hbPvC" width="256" height="256" title="Clic = ouvrir cette frame dans l'éditeur"></canvas></div>
+      <div class="vgrip" data-for="hbPvBox" title="Glisser pour redimensionner · double-clic = taille par défaut">▼</div>
+      <div class="row">
+        <button id="hbPvPrev" title="Image précédente">◂</button>
+        <button id="hbPvPlay" class="on" title="Lecture / pause">❚❚</button>
+        <button id="hbPvNext" title="Image suivante">▸</button>
+        <label title="Vitesse"><input type="number" id="hbPvFps" value="12" min="1" max="60" style="width:54px">fps</label>
+      </div>
+      <div class="row">
+        <label title="Couche images"><input type="checkbox" id="hbLImg" checked>Images</label>
+        <label title="Couche hitbox reçoit"><input type="checkbox" id="hbLHurt" checked><span class="sw" style="background:#3b82f6"></span>Reçoit</label>
+        <label title="Couche hitbox frappe"><input type="checkbox" id="hbLHit" checked><span class="sw" style="background:#ff8a00"></span>Frappe</label>
+      </div>
+    </div>
+    <div class="box" data-c="hbgen">
+      <h3>Génération <span class="sw" style="background:#3b82f6;margin-left:4px" title="Hitbox pour recevoir un coup"></span></h3>
+      <div class="sl"><label title="Nombre maximum de rectangles par frame">Rectangles</label><input type="range" id="hbN" min="1" max="12" value="4"><span id="hbNV">4</span></div>
+      <div class="sl"><label title="Opacité minimale d'un pixel pour compter comme personnage">Seuil alpha</label><input type="range" id="hbThr" min="5" max="95" value="50"><span id="hbThrV">50</span></div>
+      <div class="sl"><label title="Ignore les petits morceaux détachés (cheveux, taches)">Ignorer petits</label><input type="range" id="hbMin" min="0" max="30" value="4"><span id="hbMinV">4</span></div>
+      <div class="row">
+        <button id="hbGenOne" title="Recalculer cette frame"><span class="ic" data-i="wand"></span>Frame</button>
+        <button id="hbGenAll" title="Recalculer toutes les frames (même celles modifiées à la main)"><span class="ic" data-i="wand"></span>Toutes</button>
+      </div>
+    </div>
+    <div class="box" data-c="hbedit">
+      <h3>Édition</h3>
+      <div class="row">
+        <button id="hbTHurt" class="on" title="Hitbox pour recevoir un coup (bleu) · T pour changer"><span class="sw" style="background:#3b82f6"></span>Reçoit</button>
+        <button id="hbTHit" title="Hitbox pour donner un coup (orange) · T pour changer"><span class="sw" style="background:#ff8a00"></span>Frappe</button>
+      </div>
+      <div class="row">
+        <button id="hbAdd" title="Ajouter un rectangle"><span class="ic" data-i="plus"></span></button>
+        <button id="hbDel" title="Supprimer le rectangle sélectionné (Suppr)"><span class="ic" data-i="minus"></span></button>
+        <button id="hbCopy" title="Copier les rectangles de la frame précédente (type actif)"><span class="ic" data-i="copy"></span></button>
+        <button id="hbClear" title="Vider cette frame (type actif)"><span class="ic" data-i="trash"></span></button>
+      </div>
+      <div class="row" id="hbSelRow">
+        <label>x<input type="number" id="hbX" style="width:56px"></label>
+        <label>y<input type="number" id="hbY" style="width:56px"></label>
+        <label>w<input type="number" id="hbW" style="width:56px" min="1"></label>
+        <label>h<input type="number" id="hbH" style="width:56px" min="1"></label>
+      </div>
+      <div class="row"><label title="Afficher en pointillés les rectangles de la frame précédente"><input type="checkbox" id="hbOnion" checked>Frame précédente</label></div>
+    </div>
+    <div class="box" data-c="hbexp">
+      <h3>Export</h3>
+      <div class="row"><label title="Ajoute les rectangles de chaque frame dans le JSON de la spritesheet"><input type="checkbox" id="hbInSheet" checked>Dans le JSON de la spritesheet</label></div>
+      <div class="row"><button class="pri" id="hbExport" title="JSON des hitbox de l'animation affichée"><span class="ic" data-i="export"></span>JSON hitbox</button></div>
+    </div>
+  </aside>
+</div>
+
 <div class="modal" id="help">
   <div class="mbox">
     <h3 style="cursor:default">Aide <span class="sp"></span><button id="helpX" title="Fermer (Échap)">✕</button></h3>
@@ -449,6 +549,25 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <li>Les images sont exportées dans l'ordre de l'aperçu, à la taille choisie, en PNG transparent.</li>
       <li>La spritesheet est recalculée à partir de la vidéo en pleine résolution.</li>
     </ul>
+    <h4>Hitbox</h4>
+    <ul>
+      <li>Onglet <b>Hitbox</b> en haut : prend les frames de l'aperçu de l'animation choisie et calcule pour chacune quelques rectangles qui couvrent la silhouette.</li>
+      <li><b>Rectangles</b> = nombre maximum par frame (moins = plus approximatif). <b>Seuil alpha</b> = à partir de quelle opacité un pixel compte. <b>Ignorer petits</b> = laisse de côté les morceaux détachés.</li>
+      <li>Glisse dans le vide pour dessiner un rectangle, glisse un rectangle pour le déplacer, tire ses coins pour le redimensionner. Flèches = déplacer de 1 px, <kbd>Maj</kbd>+flèches = redimensionner, <kbd>Suppr</kbd> = effacer.</li>
+      <li>Les frames modifiées à la main (✎) ne sont plus recalculées automatiquement, sauf avec « Toutes ».</li>
+      <li>L'aperçu à droite joue l'animation avec ses hitbox ; coche / décoche les couches Images, Reçoit et Frappe ; ◂ ▸ pour avancer image par image ; clic sur l'aperçu = ouvrir cette frame dans l'éditeur.</li>
+      <li>Les pointillés montrent les rectangles de la frame précédente. Les coordonnées sont en pixels de la taille de sortie.</li>
+      <li>Deux types : <b style="color:#3b82f6">Reçoit</b> (bleu, calculées automatiquement) et <b style="color:#ff8a00">Frappe</b> (orange, uniquement à la main, seulement sur les frames où il y a un coup). Choisis le type actif dans Édition ou avec <kbd>T</kbd> ; l'autre type reste visible en transparence.</li>
+      <li>Un carré orange sur une vignette = frame qui a une hitbox de frappe.</li>
+      <li>Export : JSON avec <code>hurtboxes</code> (reçoit) et <code>hitboxes</code> (frappe) par frame, et/ou ajoutés à chaque image dans le JSON de la spritesheet.</li>
+    </ul>
+    <h4>Projet</h4>
+    <ul>
+      <li>La disquette (ou <kbd>Ctrl</kbd>+<kbd>S</kbd>) enregistre tout le projet dans un fichier <code>.spritecut</code> : vidéo, animations, marqueurs, recadrages, fond vert, plaque vide, masques, couleurs, réglages d'export et hitbox.</li>
+      <li>Pour reprendre, ouvre ce fichier avec <b>Ouvrir</b> ou glisse-le sur la page.</li>
+      <li>La vidéo est incluse dans le fichier (jusqu'à 400 Mo). Au-delà, le projet demande de rouvrir la vidéo d'origine.</li>
+      <li>Si tu fermes la page avec des modifications non enregistrées, le navigateur te prévient.</li>
+    </ul>
     <h4>Raccourcis</h4>
     <ul class="kl">
       <li><kbd>Espace</kbd> lecture / pause</li>
@@ -461,6 +580,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <li><kbd>Ctrl</kbd>+<kbd>molette</kbd> zoom timeline</li>
       <li><kbd>K</kbd> retirer / figer le cadre de la frame · <kbd>,</kbd> <kbd>.</kbd> cadre posé préc. / suiv.</li>
       <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> annuler / rétablir</li>
+      <li><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistrer le projet</li>
       <li><kbd>Échap</kbd> sortir de la pipette / du masquage / fermer l'aide</li>
       <li><kbd>?</kbd> ouvrir l'aide</li>
     </ul>
@@ -526,6 +646,8 @@ const ICONS = {
   gap: '<path d="M4 4v16M20 4v16M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
   export: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
   eraser: '<path d="M16 3l5 5-10 10H6l-3-3z"/><path d="M10 9l5 5M6 18h14"/>',
+  copy: '<path d="M8 8h12v12H8z"/><path d="M4 16V4h12"/>',
+  save: '<path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h8V4M8 20v-6h8v6"/>',
   file: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/>',
   cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><path d="M12 10a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -599,19 +721,24 @@ function extJob(fn) { const p = extChain.then(fn, fn); extChain = p.catch(() => 
 const fileIn = $('#file');
 $('#btnOpen').onclick = () => fileIn.click();
 $('#empty').onclick = () => fileIn.click();
-fileIn.onchange = () => { if (fileIn.files[0]) loadFile(fileIn.files[0]); fileIn.value = ''; };
+fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) openAny(f); };
+const isProj = f => /\.(spritecut|json)$/i.test(f.name);
+function openAny(f) { if (isProj(f)) openProject(f); else loadFile(f); }
 let dragDepth = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragover'); });
 addEventListener('dragleave', e => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragover'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => {
   e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragover');
-  const f = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('video') || /\.(mp4|webm|mov|m4v|ogv|mkv)$/i.test(f.name));
-  if (f) loadFile(f);
+  const f = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('video') || /\.(mp4|webm|mov|m4v|ogv|mkv|spritecut|json)$/i.test(f.name));
+  if (f) openAny(f);
 });
 
-async function loadFile(f) {
+async function loadFile(f, P) {
+  if (!P && S.pendingProject && f.name === S.pendingProject.video.name) P = S.pendingProject;
+  S.pendingProject = null;
   const id = ++S.loadId; S.gen++;
+  S.file = f;
   S.loaded = false;
   if (S.url) URL.revokeObjectURL(S.url);
   S.url = URL.createObjectURL(f);
@@ -632,10 +759,12 @@ async function loadFile(f) {
   S.pf.keys = new Map(); S.anims = [{ name: 'anim 1', inT: 0, outT: d, markers: [], n: S.nMarkers }]; S.ai = 0; renderTabs(); resetMask(); hist.u = []; hist.r = []; hist.cur = null; updUndo();
   stage.style.display = 'block'; $('#empty').style.display = 'none';
   S.loaded = true;
-  $('#bExport').disabled = false;
+  $('#bExport').disabled = false; $('#bSave').disabled = false;
   layoutStage();
   status(`${S.vw}×${S.vh} · ${d.toFixed(2)}s`);
-  const fps = await detectFps();
+  let fps = null;
+  if (P) { await applyProject(P); fps = S.fps; }
+  else fps = await detectFps();
   if (id !== S.loadId) return;
   if (fps) S.fps = fps;
   $('#nFps').value = S.fps;
@@ -644,6 +773,8 @@ async function loadFile(f) {
   layoutTimeline(); updateRangeInfo();
   buildStrip(id);
   extractFrames();
+  S.cleanAt = Date.now() + 2500; S.dirty = false;
+  if (P) status('✓ projet ouvert · ' + S.vw + '×' + S.vh);
 }
 
 const FPS_LIST = [8, 10, 12, 15, 23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 90, 100, 120];
@@ -1074,6 +1205,7 @@ async function extractFrames() {
   buildGrid();
   invalidate(0);
   syncCur();
+  if (S.mode === 'hb') hbOpen();
 }
 
 /* ---------- grille de frames + marqueurs ---------- */
@@ -1411,6 +1543,7 @@ function order() {
   return a;
 }
 function invalidate(delay) {
+  markDirty();
   clearTimeout(invTimer);
   invTimer = setTimeout(() => { pvCache.clear(); buildSeq(); drawPv(); }, delay || 0);
 }
@@ -1657,7 +1790,7 @@ $('#bExport').onclick = async () => {
       }
     });
     procs.forEach((c, k) => sx.drawImage(c, jobs[k].x, jobs[k].y));
-    const info = jobs.map((j, k) => ({ index: k, animation: S.anims[j.anim].name, marker: j.marker, x: j.x, y: j.y, w: out, h: out, sourceTime: +j.t.toFixed(4), sourceFrame: Math.floor(j.t * fps), crop: j.crop }));
+    const info = jobs.map((j, k) => ({ index: k, animation: S.anims[j.anim].name, marker: j.marker, x: j.x, y: j.y, w: out, h: out, sourceTime: +j.t.toFixed(4), sourceFrame: Math.floor(j.t * fps), crop: j.crop, hurtboxes: S.hb.inSheet ? hbPx(S.hb.boxes.get(j.key) || autoBoxes(procs[k]), out) : undefined, hitboxes: S.hb.inSheet ? hbPx(S.hb.hit.get(j.key), out) : undefined }));
     const blob = await new Promise(r => sheet.toBlob(r, 'image/png'));
     resultUrls.forEach(u => URL.revokeObjectURL(u)); resultUrls = [];
     const url = URL.createObjectURL(blob); resultUrls.push(url);
@@ -1845,6 +1978,7 @@ const snapState = () => ({ m: [...S.markers], n: S.nMarkers, i: S.inT, o: S.outT
 const sameState = (a, b) => a && b && a.i === b.i && a.o === b.o && a.k === b.k && a.n === b.n && a.c.x === b.c.x && a.c.y === b.c.y && a.c.s === b.c.s && a.m.join() === b.m.join() && a.pk === b.pk;
 function updUndo() { $('#bUndo').disabled = !hist.u.length; $('#bRedo').disabled = !hist.r.length; }
 function commit() {
+  markDirty();
   if (hist.busy || !S.loaded) return;
   const st = snapState(); if (sameState(st, hist.cur)) return;
   if (hist.cur) { hist.u.push(hist.cur); if (hist.u.length > 100) hist.u.shift(); }
@@ -1868,10 +2002,10 @@ $('#bUndo').onclick = undo;
 $('#bRedo').onclick = redo;
 
 /* ---------- zones redimensionnables ---------- */
-const VG_LIM = { stageWrap: [160, 1200], pvBox: [120, 900], grid: [100, 1600] };
+const VG_LIM = { stageWrap: [160, 1200], pvBox: [120, 900], grid: [100, 1600], hbPvBox: [120, 900] };
 document.querySelectorAll('.vgrip').forEach(g => {
   const el = document.getElementById(g.dataset.for), [mn, mx] = VG_LIM[g.dataset.for], key = 'spritecut_h_' + g.dataset.for;
-  const apply = h => { el.style.height = clamp(h, mn, mx) + 'px'; if (el === stageWrap) layoutStage(); if (el.id === 'pvBox') { sizePv(); drawPv(); } };
+  const apply = h => { el.style.height = clamp(h, mn, mx) + 'px'; if (el === stageWrap) layoutStage(); if (el.id === 'pvBox') { sizePv(); drawPv(); } if (el.id === 'hbPvBox' && S.hb) hbPvDraw(); };
   try { const v = parseFloat(localStorage.getItem(key)); if (v) apply(v); } catch (e) {}
   let d = null;
   g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); d = { y: e.clientY, h: el.offsetHeight }; g.classList.add('drag'); });
@@ -1899,11 +2033,398 @@ document.querySelectorAll('[data-c]').forEach(box => {
   h.addEventListener('click', e => { if (e.target.closest('input,label,select,button:not(.chev)')) return; set(!col); });
 });
 
+/* ---------- projet : enregistrer / rouvrir ---------- */
+S.dirty = false; S.cleanAt = 0;
+function markDirty() { if (S.loaded && Date.now() > S.cleanAt) S.dirty = true; }
+addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+const toDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const EMBED_MAX = 400 * 1024 * 1024;
+async function saveProject() {
+  if (!S.loaded) return;
+  saveAnim();
+  status('…');
+  const P = {
+    app: 'SpriteCut', version: 1, saved: new Date().toISOString(),
+    video: { name: S.file.name, type: S.file.type, size: S.file.size, dur: S.dur, vw: S.vw, vh: S.vh },
+    fps: S.fps, crop: S.crop, cropKeys: [...S.pf.keys],
+    anims: S.anims, ai: S.ai, sortByTime: S.sortByTime,
+    out: S.out, smooth: S.smooth, pfps: S.pfps, pzoom: S.pzoom, pbg: $('#pBg').value,
+    key: { ...S.key }, plate: plate.has ? plateC.toDataURL() : null,
+    mask: { on: S.mask.on, invert: S.mask.invert, brush: S.mask.brush, layers: Object.fromEntries([...layers].map(([id, c]) => [id, c.toDataURL()])) },
+    adj: { ...S.adj },
+    exp: { layout: S.layout, cols: S.cols, gap: S.gap, json: S.json, name: $('#expName').value, all: $('#expAll').checked },
+    hb: { boxes: [...S.hb.boxes], hit: [...S.hb.hit], edited: [...S.hb.edited], n: S.hb.n, thr: S.hb.thr, min: S.hb.min, inSheet: S.hb.inSheet, onion: S.hb.onion }
+  };
+  if (S.file.size <= EMBED_MAX) P.videoData = await toDataURL(S.file);
+  const blob = new Blob([JSON.stringify(P)], { type: 'application/json' });
+  const name = (cleanName($('#expName').value) || S.name) + '.spritecut';
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  S.dirty = false; S.cleanAt = Date.now() + 500;
+  status('✓ ' + name + (P.videoData ? '' : ' (sans la vidéo, trop lourde)'));
+}
+$('#bSave').onclick = saveProject;
+async function openProject(f) {
+  let P;
+  try { P = JSON.parse(await f.text()); } catch (e) { status('⚠ fichier projet illisible'); return; }
+  if (!P || P.app !== 'SpriteCut') { status('⚠ ce n\'est pas un projet SpriteCut'); return; }
+  if (S.dirty && !confirm('Les modifications non enregistrées seront perdues. Continuer ?')) return;
+  status('…');
+  if (P.videoData) {
+    const blob = await (await fetch(P.videoData)).blob();
+    return loadFile(new File([blob], P.video.name, { type: P.video.type || blob.type }), P);
+  }
+  if (S.file && S.file.name === P.video.name && S.file.size === P.video.size) return loadFile(S.file, P);
+  S.pendingProject = P;
+  status(`⚠ ouvre maintenant la vidéo « ${P.video.name} »`);
+  alertBox(`Ce projet ne contient pas la vidéo. Ouvre maintenant « ${P.video.name} » (bouton Ouvrir ou glisser-déposer).`);
+}
+function alertBox(msg) { const h = $('#help'), m = h.querySelector('.mbox'); const old = m.innerHTML; m.innerHTML = `<h3 style="cursor:default">Projet <span class="sp"></span><button id="abX">✕</button></h3><p style="color:#ccc">${msg.replace(/</g, '&lt;')}</p>`; h.classList.add('open'); const close = () => { h.classList.remove('open'); m.innerHTML = old; $('#helpX').onclick = () => setHelp(false); }; $('#abX').onclick = close; h.addEventListener('pointerdown', function f(e) { if (e.target === h) { close(); h.removeEventListener('pointerdown', f); } }); }
+async function applyProject(P) {
+  hist.busy = true;
+  const setVal = (id, v) => { const el = $(id); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; if (el.type === 'range') paintRange(el); };
+  S.fps = P.fps || 30; $('#nFps').value = S.fps;
+  S.crop = { ...P.crop }; S.pf.keys = new Map(P.cropKeys || []);
+  S.anims = P.anims && P.anims.length ? P.anims : [{ name: 'anim 1', inT: 0, outT: S.dur, markers: [], n: 8 }];
+  S.ai = clamp(P.ai || 0, 0, S.anims.length - 1);
+  const a = S.anims[S.ai];
+  S.inT = a.inT; S.outT = Math.min(a.outT, S.dur); S.nMarkers = a.n; $('#mCount').value = a.n;
+  S.markers = []; S.restoreMarkers = a.markers && a.markers.length ? [...a.markers] : null;
+  S.sortByTime = P.sortByTime !== false; setVal('#mSort', S.sortByTime);
+  S.smooth = P.smooth !== false; setVal('#smooth', S.smooth);
+  S.pfps = P.pfps || 12; $('#pFps').value = S.pfps;
+  S.pzoom = P.pzoom || 0; $('#pZoom').value = S.pzoom;
+  if (P.pbg) { $('#pBg').value = P.pbg; $('#pBg').onchange(); }
+  Object.assign(S.key, P.key || {}); syncKeyUI(); setVal('#kOn', S.key.on); setVal('#kMatte', S.key.matte); renderSw();
+  if (P.plate) {
+    const im = await loadImg(P.plate); plateC.getContext('2d').drawImage(im, 0, 0, plateC.width, plateC.height); plate.has = true;
+    const t = $('#kPlateTh'), x = t.getContext('2d'), sc = Math.min(64 / plateC.width, 36 / plateC.height);
+    x.clearRect(0, 0, 64, 36); x.drawImage(plateC, (64 - plateC.width * sc) / 2, (36 - plateC.height * sc) / 2, plateC.width * sc, plateC.height * sc);
+  }
+  S.key.plate = !!(P.key && P.key.plate && plate.has); setVal('#kPlate', S.key.plate);
+  const M = P.mask || {};
+  S.mask.on = !!M.on; S.mask.invert = !!M.invert; setVal('#mOn', S.mask.on); setVal('#mInv', S.mask.invert);
+  if (M.brush) { S.mask.brush = M.brush; setVal('#mSize', M.brush); $('#vMSize').textContent = M.brush; }
+  for (const [id, src] of Object.entries(M.layers || {})) { const im = await loadImg(src); getLayer(id, true).getContext('2d').drawImage(im, 0, 0, maskC.width, maskC.height); }
+  storeLayers([...layers.keys()]); maskVis();
+  Object.assign(S.adj, P.adj || {});
+  [['#aBri', 'bri', '#vBri'], ['#aCon', 'con', '#vCon'], ['#aSat', 'sat', '#vSat'], ['#aHue', 'hue', '#vHue']].forEach(([id, k, v]) => { setVal(id, S.adj[k]); $(v).textContent = S.adj[k]; });
+  const E = P.exp || {};
+  S.layout = E.layout || 'row'; $('#lay').value = S.layout; $('#lay').onchange();
+  S.cols = E.cols || 4; $('#cols').value = S.cols; S.gap = E.gap || 0; $('#gap').value = S.gap;
+  S.json = !!E.json; setVal('#json', S.json); setVal('#expAll', E.all);
+  if (E.name) $('#expName').value = E.name;
+  const H = P.hb || {};
+  S.hb.boxes = new Map(H.boxes || []); S.hb.hit = new Map(H.hit || []); S.hb.edited = new Set(H.edited || []);
+  for (const [k, id] of [['n', '#hbN'], ['thr', '#hbThr'], ['min', '#hbMin']]) if (H[k] !== undefined) { S.hb[k] = H[k]; setVal(id, H[k]); $(id + 'V').textContent = H[k]; }
+  if (H.inSheet !== undefined) { S.hb.inSheet = H.inSheet; setVal('#hbInSheet', H.inSheet); }
+  if (H.onion !== undefined) { S.hb.onion = H.onion; setVal('#hbOnion', H.onion); }
+  setOut(P.out || 128);
+  hist.busy = false; hist.u = []; hist.r = []; hist.cur = null; updUndo();
+  renderTabs(); placeCrop(); placeTimeline();
+}
+
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveProject(); } }, true);
+
+/* ---------- outil hitbox ---------- */
+S.mode = 'sprite';
+S.hb = { boxes: new Map(), hit: new Map(), type: 'hurt', edited: new Set(), k: 0, sel: -1, n: 4, thr: 50, min: 4, onion: true, inSheet: true, play: false };
+const hbList = () => order().map(o => ({ f: o.f, j: o.j, key: fKey(o.f) }));
+const hbPx = (arr, out) => (arr || []).map(b => ({ x: Math.round(b.x * out), y: Math.round(b.y * out), w: Math.max(1, Math.round(b.w * out)), h: Math.max(1, Math.round(b.h * out)) }));
+// rectangles qui couvrent la silhouette : bandes de pixels par ligne, puis fusions les moins coûteuses (le moins de vide ajouté)
+function autoBoxes(c, N = S.hb.n, thr = S.hb.thr / 100, minPct = S.hb.min) {
+  const W = 64, t = mk(W, W), x = t.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, W);
+  const d = x.getImageData(0, 0, W, W).data, n = W * W, m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) m[i] = d[i * 4 + 3] >= thr * 255 ? 1 : 0;
+  if (minPct > 0) {
+    const lab = new Int32Array(n), st = new Int32Array(n), sizes = [0]; let cur = 0;
+    for (let i = 0; i < n; i++) {
+      if (!m[i] || lab[i]) continue;
+      cur++; let sp = 0, cnt = 0; st[sp++] = i; lab[i] = cur;
+      while (sp) {
+        const j = st[--sp], xx = j % W; cnt++;
+        for (const q of [xx > 0 ? j - 1 : -1, xx < W - 1 ? j + 1 : -1, j - W, j + W]) if (q >= 0 && q < n && m[q] && !lab[q]) { lab[q] = cur; st[sp++] = q; }
+      }
+      sizes.push(cnt);
+    }
+    const mx = Math.max(...sizes), lim = Math.max(2, mx * minPct / 100);
+    for (let i = 0; i < n; i++) if (m[i] && sizes[lab[i]] < lim) m[i] = 0;
+  }
+  const P = new Int32Array((W + 1) * (W + 1)), V = W + 1;
+  for (let y = 0; y < W; y++) for (let xx = 0; xx < W; xx++) P[(y + 1) * V + xx + 1] = m[y * W + xx] + P[y * V + xx + 1] + P[(y + 1) * V + xx] - P[y * V + xx];
+  const fill = r => P[r.y1 * V + r.x1] - P[r.y0 * V + r.x1] - P[r.y1 * V + r.x0] + P[r.y0 * V + r.x0];
+  const empty = r => (r.x1 - r.x0) * (r.y1 - r.y0) - fill(r);
+  let R = [];
+  for (let y = 0; y < W; y++) {
+    let xx = 0;
+    while (xx < W) { if (!m[y * W + xx]) { xx++; continue; } const s0 = xx; while (xx < W && m[y * W + xx]) xx++; R.push({ x0: s0, y0: y, x1: xx, y1: y + 1 }); }
+  }
+  if (!R.length) return [];
+  R.forEach(r => r.e = empty(r));
+  const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const touch = (a, b) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+  // fusion : d'abord entre rectangles qui se touchent ; coût = vide ajouté + chevauchement créé avec les autres
+  while (R.length > N) {
+    let bi = -1, bj = -1, bc = Infinity, bu = null;
+    for (const near of [true, false]) {
+      for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+        const a = R[i], b = R[j];
+        if (near && !touch(a, b)) continue;
+        const u = { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) };
+        let c2 = empty(u) - a.e - b.e;
+        if (c2 >= bc) continue;
+        for (let k = 0; k < R.length && c2 < bc; k++) if (k !== i && k !== j) c2 += 2 * (inter(u, R[k]) - inter(a, R[k]) - inter(b, R[k]));
+        if (c2 < bc) { bc = c2; bi = i; bj = j; bu = u; }
+      }
+      if (bu) break;
+    }
+    bu.e = empty(bu); R[bi] = bu; R.splice(bj, 1);
+    // un rectangle entièrement contenu dans un autre disparaît
+    for (let i = R.length - 1; i >= 0; i--) if (R.some((o, j) => j !== i && o.x0 <= R[i].x0 && o.y0 <= R[i].y0 && o.x1 >= R[i].x1 && o.y1 >= R[i].y1)) R.splice(i, 1);
+  }
+  return R.map(r => ({ x: r.x0 / W, y: r.y0 / W, w: (r.x1 - r.x0) / W, h: (r.y1 - r.y0) / W }));
+}
+function hbGen(list, force) {
+  for (const e of list) if (force || !S.hb.edited.has(e.key)) { S.hb.boxes.set(e.key, autoBoxes(pvFrame(e.f))); S.hb.edited.delete(e.key); }
+}
+function setAppMode(m) {
+  S.mode = m;
+  $('.app').style.display = m === 'sprite' ? '' : 'none';
+  $('#hbApp').style.display = m === 'hb' ? '' : 'none';
+  $('#tabSprite').classList.toggle('sel', m === 'sprite'); $('#tabHb').classList.toggle('sel', m === 'hb');
+  if (m === 'hb') { vid.pause(); setPainting(null); setPicking(false); hbOpen(); }
+  else { hbStop(); requestAnimationFrame(() => { layoutStage(); layoutTimeline(); sizePv(); drawPv(); }); }
+}
+$('#tabSprite').onclick = () => setAppMode('sprite');
+$('#tabHb').onclick = () => setAppMode('hb');
+function hbOpen() {
+  const sel = $('#hbAnimSel'); sel.innerHTML = S.anims.map((a, j) => `<option value="${j}">${a.name.replace(/</g, '&lt;')}</option>`).join(''); sel.value = S.ai;
+  const L = hbList();
+  if (!L.length) { $('#hbStrip').textContent = ''; $('#hbBoxes').textContent = ''; $('#hbInfo').textContent = S.loaded ? '…' : 'Charge une vidéo'; return; }
+  S.hb.k = clamp(S.hb.k, 0, L.length - 1);
+  hbGen(L, false);
+  hbBuildStrip(); hbRender(); hbPvDraw();
+}
+$('#hbAnimSel').onchange = () => { S.hb.k = 0; S.hb.sel = -1; switchAnim(+$('#hbAnimSel').value); };
+const hbCur = () => { const L = hbList(); return L[S.hb.k]; };
+const hbMap = (t = S.hb.type) => t === 'hurt' ? S.hb.boxes : S.hb.hit;
+const hbBoxesOf = (key, t = S.hb.type) => hbMap(t).get(key) || [];
+function hbRender() {
+  const e = hbCur(); if (!e) return;
+  const out = S.out, wrap = $('#hbWrap'), st = $('#hbStage');
+  const D = Math.max(64, Math.min(wrap.clientWidth, wrap.clientHeight) - 24);
+  st.style.width = st.style.height = D + 'px';
+  const c = $('#hbC'); c.width = c.height = out;
+  const x = c.getContext('2d'); x.clearRect(0, 0, out, out); x.drawImage(pvFrame(e.f), 0, 0);
+  hbRenderBoxes();
+  const L = hbList();
+  hbInfo();
+  [...$('#hbStrip').children].forEach((d, k) => d.classList.toggle('cur', k === S.hb.k));
+}
+function hbInfo() {
+  const e = hbCur(); if (!e) return;
+  $('#hbInfo').innerHTML = `${S.hb.k + 1}/${hbList().length} · #${e.j + 1} · f${e.f + 1} · <b style="color:#3b82f6">${hbBoxesOf(e.key, 'hurt').length} reçoit</b> · <b style="color:#ff8a00">${hbBoxesOf(e.key, 'hit').length} frappe</b>` + (S.hb.edited.has(e.key) ? ' · ✎' : '');
+}
+function hbRenderBoxes() {
+  const e = hbCur(); if (!e) return;
+  const out = S.out, B = $('#hbBoxes'); B.textContent = '';
+  const pc = v => (v * 100) + '%';
+  const snapB = b => { const p = hbPx([b], out)[0]; return { x: p.x / out, y: p.y / out, w: p.w / out, h: p.h / out }; };
+  if (S.hb.onion && S.hb.k > 0) {
+    const pe = hbList()[S.hb.k - 1];
+    for (const t of ['hurt', 'hit']) for (const b0 of hbBoxesOf(pe.key, t)) { const b = snapB(b0); const d = document.createElement('div'); d.className = 'hbo ' + t; Object.assign(d.style, { left: pc(b.x), top: pc(b.y), width: pc(b.w), height: pc(b.h) }); B.append(d); }
+  }
+  const other = S.hb.type === 'hurt' ? 'hit' : 'hurt';
+  hbBoxesOf(e.key, other).forEach(b0 => { const b = snapB(b0), d = document.createElement('div'); d.className = 'hbx off ' + other; Object.assign(d.style, { left: pc(b.x), top: pc(b.y), width: pc(b.w), height: pc(b.h) }); B.append(d); });
+  hbBoxesOf(e.key).forEach((b0, i) => {
+    const b = snapB(b0), d = document.createElement('div');
+    d.className = 'hbx ' + S.hb.type + (i === S.hb.sel ? ' on' : ''); d.dataset.b = i;
+    Object.assign(d.style, { left: pc(b.x), top: pc(b.y), width: pc(b.w), height: pc(b.h) });
+    d.innerHTML = `<span>${i + 1}</span><i data-h="tl" class="tl"></i><i data-h="tr" class="tr"></i><i data-h="bl" class="bl"></i><i data-h="br" class="br"></i>`;
+    B.append(d);
+  });
+  const sb = S.hb.sel >= 0 ? hbPx([hbBoxesOf(e.key)[S.hb.sel]], out)[0] : null;
+  ['X', 'Y', 'W', 'H'].forEach(k => { const el = $('#hb' + k); el.disabled = !sb; el.value = sb ? sb[k.toLowerCase()] : ''; });
+}
+function hbBuildStrip() {
+  const S2 = $('#hbStrip'); S2.textContent = '';
+  hbList().forEach((e, k) => {
+    const w = document.createElement('div'); w.title = `Frame ${k + 1}`;
+    const c = mk(128, 128); c.className = $('#pBg').value === 'checker' ? 'checker' : 'bg-' + $('#pBg').value;
+    const b = document.createElement('b'); b.textContent = k + 1;
+    w.append(c, b); w.onclick = () => { S.hb.k = k; S.hb.sel = -1; hbRender(); };
+    S2.append(w); hbMini(k);
+  });
+}
+function hbMini(k) {
+  const e = hbList()[k], w = $('#hbStrip').children[k]; if (!e || !w) return;
+  const c = w.querySelector('canvas'), x = c.getContext('2d');
+  x.clearRect(0, 0, 128, 128); x.imageSmoothingEnabled = S.smooth; x.drawImage(pvFrame(e.f), 0, 0, 128, 128);
+  x.lineWidth = 2;
+  for (const [t, st, fl] of [['hurt', '#3b82f6', 'rgba(59,130,246,.2)'], ['hit', '#ff8a00', 'rgba(255,138,0,.3)']]) {
+    x.strokeStyle = st; x.fillStyle = fl;
+    for (const p of hbPx(hbBoxesOf(e.key, t), 128)) { x.fillRect(p.x, p.y, p.w, p.h); x.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2); }
+  }
+  w.classList.toggle('hh', hbBoxesOf(e.key, 'hit').length > 0);
+  w.classList.toggle('ed', S.hb.edited.has(e.key));
+}
+function hbSet(arr, keepSel) {
+  markDirty();
+  const e = hbCur(); if (!e) return;
+  if (S.hb.type === 'hurt') { S.hb.boxes.set(e.key, arr); S.hb.edited.add(e.key); }
+  else if (arr.length) S.hb.hit.set(e.key, arr); else S.hb.hit.delete(e.key);
+  if (!keepSel) S.hb.sel = Math.min(S.hb.sel, arr.length - 1);
+  hbRenderBoxes(); hbMini(S.hb.k); hbInfo(); hbPvDraw();
+}
+function hbGo(d) { const L = hbList(); if (!L.length) return; S.hb.k = (S.hb.k + d + L.length) % L.length; S.hb.sel = -1; hbRender(); }
+$('#hbPrev').onclick = () => { hbStop(); hbGo(-1); };
+$('#hbNext').onclick = () => { hbStop(); hbGo(1); };
+let hbT = 0;
+function hbStop() { clearInterval(hbT); hbT = 0; $('#hbPlay').textContent = '▶'; $('#hbPlay').classList.remove('on'); }
+function hbTogglePlay() { if (hbT) return hbStop(); hbT = setInterval(() => hbGo(1), 1000 / clamp(S.pfps, 1, 60)); $('#hbPlay').textContent = '❚❚'; $('#hbPlay').classList.add('on'); }
+$('#hbPlay').onclick = hbTogglePlay;
+// édition à la souris
+const hbStage = $('#hbStage');
+const hbPt = e => { const r = hbStage.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * S.out, y: (e.clientY - r.top) / r.height * S.out }; };
+let hbD = null;
+hbStage.addEventListener('pointerdown', e => {
+  const cur = hbCur(); if (!cur) return;
+  e.preventDefault(); hbStop();
+  hbStage.setPointerCapture(e.pointerId);
+  const p = hbPt(e), out = S.out, arr = hbPx(hbBoxesOf(cur.key), out), bx = e.target.closest('.hbx');
+  if (bx) { const i = +bx.dataset.b; S.hb.sel = i; hbD = { mode: e.target.dataset.h || 'move', i, p0: p, r0: { ...arr[i] }, arr }; hbRenderBoxes(); }
+  else { arr.push({ x: Math.floor(p.x), y: Math.floor(p.y), w: 1, h: 1 }); S.hb.sel = arr.length - 1; hbD = { mode: 'new', i: arr.length - 1, p0: p, arr }; }
+});
+hbStage.addEventListener('pointermove', e => {
+  if (!hbD) return;
+  const p = hbPt(e), out = S.out, { i, r0, p0, arr } = hbD, r = arr[i];
+  const dx = Math.round(p.x - p0.x), dy = Math.round(p.y - p0.y);
+  if (hbD.mode === 'move') { r.x = clamp(r0.x + dx, 0, out - r0.w); r.y = clamp(r0.y + dy, 0, out - r0.h); }
+  else if (hbD.mode === 'new') {
+    const x0 = clamp(Math.floor(Math.min(p0.x, p.x)), 0, out - 1), y0 = clamp(Math.floor(Math.min(p0.y, p.y)), 0, out - 1);
+    const x1 = clamp(Math.ceil(Math.max(p0.x, p.x)), x0 + 1, out), y1 = clamp(Math.ceil(Math.max(p0.y, p.y)), y0 + 1, out);
+    Object.assign(r, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  } else {
+    let x0 = r0.x, y0 = r0.y, x1 = r0.x + r0.w, y1 = r0.y + r0.h; const h = hbD.mode;
+    if (h.includes('l')) x0 = clamp(r0.x + dx, 0, x1 - 1); else x1 = clamp(x1 + dx, x0 + 1, out);
+    if (h.includes('t')) y0 = clamp(r0.y + dy, 0, y1 - 1); else y1 = clamp(y1 + dy, y0 + 1, out);
+    Object.assign(r, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  }
+  hbSet(arr.map(b => ({ x: b.x / out, y: b.y / out, w: b.w / out, h: b.h / out })), true);
+});
+const hbEnd = () => {
+  if (!hbD) return;
+  const { mode, i, arr } = hbD; hbD = null;
+  if (mode === 'new' && arr[i] && arr[i].w < 2 && arr[i].h < 2) { arr.splice(i, 1); S.hb.sel = -1; const out = S.out; hbSet(arr.map(b => ({ x: b.x / out, y: b.y / out, w: b.w / out, h: b.h / out }))); }
+  hbRender();
+};
+hbStage.addEventListener('pointerup', hbEnd);
+hbStage.addEventListener('pointercancel', hbEnd);
+// champs numériques du rectangle sélectionné
+['X', 'Y', 'W', 'H'].forEach(k => $('#hb' + k).addEventListener('change', () => {
+  const e = hbCur(); if (!e || S.hb.sel < 0) return;
+  const out = S.out, arr = hbPx(hbBoxesOf(e.key), out), r = arr[S.hb.sel];
+  r[k.toLowerCase()] = parseInt($('#hb' + k).value) || 0;
+  r.w = clamp(r.w, 1, out); r.h = clamp(r.h, 1, out); r.x = clamp(r.x, 0, out - r.w); r.y = clamp(r.y, 0, out - r.h);
+  hbSet(arr.map(b => ({ x: b.x / out, y: b.y / out, w: b.w / out, h: b.h / out })), true); hbRender();
+}));
+function hbDelSel() { const e = hbCur(); if (!e || S.hb.sel < 0) return; const a = [...hbBoxesOf(e.key)]; a.splice(S.hb.sel, 1); S.hb.sel = -1; hbSet(a); hbRender(); }
+$('#hbDel').onclick = hbDelSel;
+$('#hbAdd').onclick = () => { const e = hbCur(); if (!e) return; const a = [...hbBoxesOf(e.key), { x: 1 / 3, y: 1 / 3, w: 1 / 3, h: 1 / 3 }]; S.hb.sel = a.length - 1; hbSet(a, true); hbRender(); };
+$('#hbClear').onclick = () => { S.hb.sel = -1; hbSet([]); hbRender(); };
+$('#hbCopy').onclick = () => { if (S.hb.k < 1) return; /* type actif */ const pe = hbList()[S.hb.k - 1]; S.hb.sel = -1; hbSet(hbBoxesOf(pe.key).map(b => ({ ...b }))); hbRender(); };
+$('#hbGenOne').onclick = () => { const e = hbCur(); if (!e) return; S.hb.sel = -1; hbGen([e], true); hbMini(S.hb.k); hbRender(); };
+$('#hbGenAll').onclick = () => {
+  const L = hbList(); if (!L.length) return;
+  if (L.some(e => S.hb.edited.has(e.key)) && !confirm('Recalculer aussi les frames modifiées à la main ?')) return;
+  S.hb.sel = -1; hbGen(L, true); hbBuildStrip(); hbRender();
+};
+const hbRegen = () => { const L = hbList(); if (!L.length || S.mode !== 'hb') return; hbGen(L, false); hbBuildStrip(); hbRender(); };
+[['hbN', 'n'], ['hbThr', 'thr'], ['hbMin', 'min']].forEach(([id, k]) => {
+  const el = $('#' + id);
+  el.addEventListener('input', () => { S.hb[k] = +el.value; $('#' + id + 'V').textContent = el.value; clearTimeout(el._t); el._t = setTimeout(hbRegen, 120); });
+});
+$('#hbOnion').onchange = () => { S.hb.onion = $('#hbOnion').checked; hbRenderBoxes(); };
+$('#hbInSheet').onchange = () => { S.hb.inSheet = $('#hbInSheet').checked; };
+$('#hbExport').onclick = () => {
+  const L = hbList(); if (!L.length) return;
+  const out = S.out, a = S.anims[S.ai];
+  const j = { animation: a.name, frameWidth: out, frameHeight: out, frames: L.map((e, k) => ({ index: k, marker: e.j + 1, sourceTime: +S.frames[e.f].t.toFixed(4), hurtboxes: hbPx(hbBoxesOf(e.key, 'hurt'), out), hitboxes: hbPx(hbBoxesOf(e.key, 'hit'), out) })) };
+  const base = (cleanName($('#expName').value) || S.name) + '_hitbox';
+  const u = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' }));
+  const l = document.createElement('a'); l.href = u; l.download = base + '.json'; l.click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  status('✓ ' + base + '.json');
+};
+function hbSetType(t) {
+  S.hb.type = t; S.hb.sel = -1;
+  $('#hbTHurt').classList.toggle('on', t === 'hurt'); $('#hbTHit').classList.toggle('on', t === 'hit');
+  $('#hbStage').dataset.t = t; hbRenderBoxes();
+}
+$('#hbTHurt').onclick = () => hbSetType('hurt');
+$('#hbTHit').onclick = () => hbSetType('hit');
+function hbKey(e) {
+  const k = e.key, sel = S.hb.sel;
+  if (k === 't' || k === 'T') { hbSetType(S.hb.type === 'hurt' ? 'hit' : 'hurt'); return; }
+  if (k === 'Escape') { S.hb.sel = -1; hbRenderBoxes(); return; }
+  if (k === ' ') { e.preventDefault(); hbTogglePlay(); return; }
+  if (k === ',' ) { hbStop(); hbGo(-1); return; }
+  if (k === '.') { hbStop(); hbGo(1); return; }
+  if ((k === 'Delete' || k === 'Backspace') && sel >= 0) { e.preventDefault(); hbDelSel(); return; }
+  if (k.startsWith('Arrow')) {
+    e.preventDefault();
+    if (sel < 0) { if (k === 'ArrowLeft') { hbStop(); hbGo(-1); } if (k === 'ArrowRight') { hbStop(); hbGo(1); } return; }
+    const cur = hbCur(), out = S.out, arr = hbPx(hbBoxesOf(cur.key), out), r = arr[sel];
+    const dx = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0, dy = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0;
+    if (e.shiftKey) { r.w = clamp(r.w + dx, 1, out - r.x); r.h = clamp(r.h + dy, 1, out - r.y); }
+    else { r.x = clamp(r.x + dx, 0, out - r.w); r.y = clamp(r.y + dy, 0, out - r.h); }
+    hbSet(arr.map(b => ({ x: b.x / out, y: b.y / out, w: b.w / out, h: b.h / out })), true);
+  }
+}
+new ResizeObserver(() => { if (S.mode === 'hb') hbRender(); }).observe($('#hbWrap'));
+// aperçu animé avec couches
+S.hb.pi = 0; S.hb.pplay = true; S.hb.pfps = 12; S.hb.lay = { img: true, hurt: true, hit: true };
+let hbPvT = 0;
+function hbPvDraw() {
+  const L = hbList(), c = $('#hbPvC'), box = $('#hbPvBox');
+  const D = Math.max(64, Math.floor(Math.min(box.clientWidth, box.clientHeight) - 16));
+  if (c.width !== D) { c.width = c.height = D; c.style.width = c.style.height = D + 'px'; }
+  const x = c.getContext('2d'); x.clearRect(0, 0, D, D);
+  if (!L.length || S.mode !== 'hb') { $('#hbPvInfo').textContent = ''; return; }
+  S.hb.pi = ((S.hb.pi % L.length) + L.length) % L.length;
+  const e = L[S.hb.pi], sc = D / S.out;
+  if (S.hb.lay.img) { x.imageSmoothingEnabled = false; x.drawImage(pvFrame(e.f), 0, 0, D, D); }
+  x.lineWidth = 2;
+  for (const [t, st, fl] of [['hurt', '#3b82f6', 'rgba(59,130,246,.28)'], ['hit', '#ff8a00', 'rgba(255,138,0,.4)']]) {
+    if (!S.hb.lay[t]) continue;
+    x.strokeStyle = st; x.fillStyle = fl;
+    for (const p of hbPx(hbBoxesOf(e.key, t), S.out)) { const X = p.x * sc, Y = p.y * sc, W = p.w * sc, H = p.h * sc; x.fillRect(X, Y, W, H); x.strokeRect(X + 1, Y + 1, W - 2, H - 2); }
+  }
+  $('#hbPvInfo').textContent = `${S.hb.pi + 1}/${L.length} · #${e.j + 1}`;
+}
+function hbPvTick() {
+  clearTimeout(hbPvT);
+  if (S.mode === 'hb' && S.hb.pplay) { S.hb.pi++; hbPvDraw(); }
+  hbPvT = setTimeout(hbPvTick, 1000 / clamp(S.hb.pfps, 1, 60));
+}
+const hbPvSetPlay = on => { S.hb.pplay = on; $('#hbPvPlay').textContent = on ? '❚❚' : '▶'; $('#hbPvPlay').classList.toggle('on', on); };
+$('#hbPvPlay').onclick = () => hbPvSetPlay(!S.hb.pplay);
+$('#hbPvPrev').onclick = () => { hbPvSetPlay(false); S.hb.pi--; hbPvDraw(); };
+$('#hbPvNext').onclick = () => { hbPvSetPlay(false); S.hb.pi++; hbPvDraw(); };
+$('#hbPvFps').onchange = () => { S.hb.pfps = clamp(parseFloat($('#hbPvFps').value) || 12, 1, 60); $('#hbPvFps').value = S.hb.pfps; };
+[['hbLImg', 'img'], ['hbLHurt', 'hurt'], ['hbLHit', 'hit']].forEach(([id, k]) => $('#' + id).onchange = () => { S.hb.lay[k] = $('#' + id).checked; hbPvDraw(); });
+$('#hbPvC').onclick = () => { const L = hbList(); if (!L.length) return; S.hb.k = ((S.hb.pi % L.length) + L.length) % L.length; S.hb.sel = -1; hbRender(); };
+new ResizeObserver(() => { if (S.mode === 'hb') hbPvDraw(); }).observe($('#hbPvBox'));
+hbPvTick();
+
 /* ---------- clavier ---------- */
 addEventListener('keydown', e => {
   if (e.target.matches('input[type=number],input[type=text],select')) return;
   const k = e.key;
   if (helpEl.classList.contains('open')) { if (k === 'Escape' || k === '?') setHelp(false); return; }
+  if (S.mode === 'hb' && k !== '?') { hbKey(e); return; }
   if (k === '?') { setHelp(true); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
