@@ -8,7 +8,7 @@
 :root{--bg:#080808;--panel:#0e0e0e;--panel2:#141414;--btn:#303030;--btnh:#3d3d3d;--field:#161616;--line:#1c1c1c;--txt:#e6e6e6;--mut:#858585;--acc:#e0242f;--red:#ff5a61;--in:#3ddc84;--out:#ff6b6b;--ph:#ffd84d;--cell:96px;--mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 *,*::before,*::after{box-sizing:border-box;border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
 html{color-scheme:dark}
-html,body{overflow-x:clip;margin:0;background:var(--bg);color:var(--txt);font:12px/1.5 var(--mono)}
+html,body{height:100%;overflow:hidden;margin:0;background:var(--bg);color:var(--txt);font:12px/1.5 var(--mono)}
 button,input,select{font:inherit;color:inherit;outline:none}
 button{background:var(--btn);border:0;padding:6px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px}
 button:hover{background:var(--btnh)}
@@ -48,7 +48,7 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:
 .sp{flex:1}
 .hint{color:var(--mut);font-size:11px}
 .app{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,40vw,680px);gap:0;padding:0;align-items:start}
-.col{min-width:0;display:flex;flex-direction:column;gap:0;border-right:1px solid #262626;min-height:calc(100vh - var(--hh,51px))}
+.col{min-width:0;display:flex;flex-direction:column;gap:0;border-right:1px solid #262626;height:calc(100vh - var(--hh,51px));overflow-y:auto;overscroll-behavior:contain}
 .col>.panel+.panel{border-top:1px solid #262626}
 .panel{background:var(--panel);border:0}
 .left{padding:12px;min-width:0}
@@ -87,9 +87,9 @@ body.dragover .empty{border-color:var(--acc);color:var(--txt)}
 .ph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--ph)}
 .rinfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .grp{display:inline-flex;gap:2px;align-items:center}
-.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:var(--hh,51px);height:calc(100vh - var(--hh,51px));overflow:hidden}
+.right{padding:12px;display:flex;flex-direction:column;gap:10px;align-self:start;height:calc(100vh - var(--hh,51px));overflow:hidden}
 .right>.box{flex:none}
-.opts{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.opts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-right:2px}
 h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:600}
 h3 label{color:var(--txt)}
 .box{background:var(--panel2);padding:10px}
@@ -115,7 +115,7 @@ h3 label{color:var(--txt)}
 .result img{display:block;max-width:100%;image-rendering:pixelated}
 .frames{padding:12px}
 .ftools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));grid-auto-rows:max-content;align-content:start;gap:4px;max-height:48vh;overflow:auto;padding:2px;user-select:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));grid-auto-rows:max-content;align-content:start;gap:4px;max-height:48vh;overflow:auto;overscroll-behavior:contain;padding:2px;user-select:none}
 .cell{position:relative;overflow:hidden;background:#000;border:2px solid transparent;cursor:pointer}
 .cell:hover{border-color:#3a3a3a}
 .cell canvas{width:100%;height:auto;aspect-ratio:1;display:block}
@@ -168,7 +168,7 @@ h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
 .mtabs{margin-left:8px}
 .mtabs button.sel{background:#505050;color:#fff}
 .hbApp{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,440px);align-items:start}
-.hbMain{padding:12px;border-right:1px solid #262626;min-height:calc(100vh - var(--hh,51px))}
+.hbMain{padding:12px;border-right:1px solid #262626;height:calc(100vh - var(--hh,51px));overflow-y:auto;overscroll-behavior:contain}
 .hbWrap{height:calc(100vh - var(--hh,51px) - 230px);min-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hbStage{position:relative;touch-action:none;cursor:crosshair;outline:1px solid #555}
 .hbStage canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
@@ -192,7 +192,19 @@ h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
 .hbStrip div.hh::before{content:"";position:absolute;right:4px;bottom:4px;width:8px;height:8px;background:#ff8a00}
 .hbStrip div.ed::after{content:"✎";position:absolute;right:4px;top:2px;font-size:10px;color:#2ecc71}
 .hbStrip b{position:absolute;left:2px;bottom:2px;font-size:9px;background:rgba(0,0,0,.7);color:#fff;padding:0 3px;font-weight:400}
-.hbSide{padding:12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:var(--hh,51px)}
+.hbSide{padding:12px;display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--hh,51px));overflow:hidden}
+.hbSide>.box{flex:none}
+.hbOpts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.tabbar{display:flex;gap:2px;flex:none}
+.otab{flex:1;padding:6px 4px;font-size:11px;gap:5px;position:relative;min-width:0}
+.otab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otab.sel{background:#505050;color:#fff}
+.otab.sel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--acc)}
+.otab .tdot{width:6px;height:6px;background:#2ecc71;display:none;flex:none}
+.otab.act .tdot{display:block}
+.box.pvmin .pvx{display:none!important}
+.pvx{display:inline-flex;align-items:center;gap:4px}
+.seq.pvx{display:flex}
 .tip{position:fixed;z-index:200;pointer-events:none;background:#000;color:#e6e6e6;border:1px solid #333;padding:4px 8px;font-size:11px;max-width:340px;display:none;white-space:normal}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:100;align-items:center;justify-content:center}
 .modal.open{display:flex}
@@ -201,7 +213,7 @@ h3 .sp+.chev,h3 .sp~.chev{margin-left:8px}
 .mbox ul{margin:0;padding-left:18px;color:#cfcfcf;line-height:1.85}
 .mbox ul.kl{list-style:none;padding-left:0;columns:2;column-gap:24px}
 kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)}
-@media (max-width:1000px){.app{grid-template-columns:1fr}.right{position:static;max-height:none}}
+@media (max-width:1000px){html,body{overflow:auto}.app,.hbApp{grid-template-columns:1fr}.col,.right,.hbMain,.hbSide{height:auto;overflow:visible}.opts,.hbOpts{overflow:visible}}
 </style>
 </head>
 <body>
@@ -306,16 +318,20 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
         <button id="pvPrev" title="Image précédente">◂</button>
         <button id="pvPlay" class="on" title="Lecture / pause">❚❚</button>
         <button id="pvNext" title="Image suivante">▸</button>
-        <label title="Vitesse de l'aperçu"><input type="number" id="pFps" value="12" min="1" max="120" style="width:54px">fps</label>
-        <select id="pZoom" title="Zoom"><option value="0">Ajuster</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
-        <select id="pBg" title="Fond"><option value="checker">Damier</option><option value="black">Noir</option><option value="white">Blanc</option><option value="magenta">Magenta</option></select>
+        <span class="pvx">
+          <label title="Vitesse de l'aperçu"><input type="number" id="pFps" value="12" min="1" max="120" style="width:54px">fps</label>
+          <select id="pZoom" title="Zoom"><option value="0">Ajuster</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+          <select id="pBg" title="Fond"><option value="checker">Damier</option><option value="black">Noir</option><option value="white">Blanc</option><option value="magenta">Magenta</option></select>
+        </span>
+        <span class="sp"></span>
+        <button class="chev pvmore" title="Afficher / masquer les options de l'aperçu">▾</button>
       </div>
-      <div class="seq" id="seq"></div>
+      <div class="seq pvx" id="seq"></div>
     </div>
 
-    <div class="opts">
-    <div class="box" data-c="size">
-      <h3>Taille</h3>
+    <div class="tabbar" data-for="opts"></div>
+    <div class="opts" id="opts">
+    <div class="box" data-tab="Taille" data-ico="max" data-k="size">
       <div class="row chips" id="sizeChips"></div>
       <div class="row">
         <label title="Taille personnalisée"><input type="number" id="outSize" value="128" min="4" max="2048">px</label>
@@ -325,7 +341,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       </div>
     </div>
 
-    <div class="box" data-c="key">
+    <div class="box" data-tab="Fond vert" data-ico="drop" data-k="key">
       <h3><label><input type="checkbox" id="kOn"> Fond vert</label><span class="sp"></span>
         <label title="Voir le masque (blanc = gardé, noir = supprimé)"><input type="checkbox" id="kMatte"><span class="ic" data-i="eye"></span></label>
         <button id="kReset" class="hbtn" title="Réglages par défaut (garde les couleurs)"><span class="ic" data-i="reset"></span></button></h3>
@@ -370,7 +386,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="row"><label title="Retire la couleur du fond mélangée dans les bords semi-transparents (cheveux, flou de mouvement)"><input type="checkbox" id="kDecon" checked>Bords propres</label></div>
     </div>
 
-    <div class="box" data-c="mask">
+    <div class="box" data-tab="Masques" data-ico="brush" data-k="mask">
       <h3><label><input type="checkbox" id="mOn"> Masques</label></h3>
       <div class="row">
         <span class="grp"><button id="mAll" class="sel" title="Toutes les frames : zone toujours supprimée (pied de projecteur, bord de toile…)">Toutes</button><button id="mOne" title="Cette frame seulement : retouche du détourage sur la frame affichée">Frame</button></span>
@@ -390,7 +406,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="sl"><label>Pinceau</label><input type="range" id="mSize" min="2" max="300" value="40"><span id="vMSize">40</span></div>
     </div>
 
-    <div class="box" data-c="adjust">
+    <div class="box" data-tab="Couleurs" data-ico="sun" data-k="adjust">
       <h3>Couleurs <span class="sp"></span><button id="aReset" class="hbtn" title="Réinitialiser"><span class="ic" data-i="reset"></span></button></h3>
       <div class="sl"><label>Luminosité</label><input type="range" id="aBri" min="-100" max="100" value="0"><span id="vBri">0</span></div>
       <div class="sl"><label>Contraste</label><input type="range" id="aCon" min="-100" max="100" value="0"><span id="vCon">0</span></div>
@@ -398,8 +414,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       <div class="sl"><label>Teinte</label><input type="range" id="aHue" min="-180" max="180" value="0"><span id="vHue">0</span></div>
     </div>
 
-    <div class="box" data-c="export">
-      <h3>Export</h3>
+    <div class="box" data-tab="Export" data-ico="export" data-k="export">
       <div class="row">
         <label title="Nom du fichier exporté (sans extension)" style="flex:1"><span class="ic" data-i="file"></span><input type="text" id="expName" placeholder="nom du fichier" spellcheck="false" style="flex:1;min-width:0"></label><span class="hint">.png</span>
       </div>
@@ -444,16 +459,19 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
         <button id="hbPvPrev" title="Image précédente">◂</button>
         <button id="hbPvPlay" class="on" title="Lecture / pause">❚❚</button>
         <button id="hbPvNext" title="Image suivante">▸</button>
-        <label title="Vitesse"><input type="number" id="hbPvFps" value="12" min="1" max="60" style="width:54px">fps</label>
+        <span class="pvx"><label title="Vitesse"><input type="number" id="hbPvFps" value="12" min="1" max="60" style="width:54px">fps</label></span>
+        <span class="sp"></span>
+        <button class="chev pvmore" title="Afficher / masquer les options de l'aperçu">▾</button>
       </div>
-      <div class="row">
+      <div class="row pvx">
         <label title="Couche images"><input type="checkbox" id="hbLImg" checked>Images</label>
         <label title="Couche hitbox reçoit"><input type="checkbox" id="hbLHurt" checked><span class="sw" style="background:#3b82f6"></span>Reçoit</label>
         <label title="Couche hitbox frappe"><input type="checkbox" id="hbLHit" checked><span class="sw" style="background:#ff8a00"></span>Frappe</label>
       </div>
     </div>
-    <div class="box" data-c="hbgen">
-      <h3>Génération <span class="sw" style="background:#3b82f6;margin-left:4px" title="Hitbox pour recevoir un coup"></span></h3>
+    <div class="tabbar" data-for="hbOptsEl"></div>
+    <div class="hbOpts" id="hbOptsEl">
+    <div class="box" data-tab="Génération" data-ico="wand" data-k="hbgen">
       <div class="sl"><label title="Nombre maximum de rectangles par frame">Rectangles</label><input type="range" id="hbN" min="1" max="12" value="4"><span id="hbNV">4</span></div>
       <div class="sl"><label title="Opacité minimale d'un pixel pour compter comme personnage">Seuil alpha</label><input type="range" id="hbThr" min="5" max="95" value="50"><span id="hbThrV">50</span></div>
       <div class="sl"><label title="Ignore les petits morceaux détachés (cheveux, taches)">Ignorer petits</label><input type="range" id="hbMin" min="0" max="30" value="4"><span id="hbMinV">4</span></div>
@@ -462,8 +480,7 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
         <button id="hbGenAll" title="Recalculer toutes les frames (même celles modifiées à la main)"><span class="ic" data-i="wand"></span>Toutes</button>
       </div>
     </div>
-    <div class="box" data-c="hbedit">
-      <h3>Édition</h3>
+    <div class="box" data-tab="Édition" data-ico="rect" data-k="hbedit">
       <div class="row">
         <button id="hbTHurt" class="on" title="Hitbox pour recevoir un coup (bleu) · T pour changer"><span class="sw" style="background:#3b82f6"></span>Reçoit</button>
         <button id="hbTHit" title="Hitbox pour donner un coup (orange) · T pour changer"><span class="sw" style="background:#ff8a00"></span>Frappe</button>
@@ -482,10 +499,10 @@ kbd{background:var(--btn);padding:1px 5px;font:11px var(--mono);color:var(--txt)
       </div>
       <div class="row"><label title="Afficher en pointillés les rectangles de la frame précédente"><input type="checkbox" id="hbOnion" checked>Frame précédente</label></div>
     </div>
-    <div class="box" data-c="hbexp">
-      <h3>Export</h3>
+    <div class="box" data-tab="Export" data-ico="export" data-k="hbexp">
       <div class="row"><label title="Ajoute les rectangles de chaque frame dans le JSON de la spritesheet"><input type="checkbox" id="hbInSheet" checked>Dans le JSON de la spritesheet</label></div>
       <div class="row"><button class="pri" id="hbExport" title="JSON des hitbox de l'animation affichée"><span class="ic" data-i="export"></span>JSON hitbox</button></div>
+    </div>
     </div>
   </aside>
 </div>
@@ -648,6 +665,7 @@ const ICONS = {
   eraser: '<path d="M16 3l5 5-10 10H6l-3-3z"/><path d="M10 9l5 5M6 18h14"/>',
   copy: '<path d="M8 8h12v12H8z"/><path d="M4 16V4h12"/>',
   save: '<path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h8V4M8 20v-6h8v6"/>',
+  sun: '<path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   file: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/>',
   cam: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><path d="M12 10a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -1543,7 +1561,7 @@ function order() {
   return a;
 }
 function invalidate(delay) {
-  markDirty();
+  markDirty(); updTabDots();
   clearTimeout(invTimer);
   invTimer = setTimeout(() => { pvCache.clear(); buildSeq(); drawPv(); }, delay || 0);
 }
@@ -2013,6 +2031,40 @@ document.querySelectorAll('.vgrip').forEach(g => {
   const end = () => { if (!d) return; d = null; g.classList.remove('drag'); try { localStorage.setItem(key, el.offsetHeight); } catch (e) {} };
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   g.addEventListener('dblclick', () => { try { localStorage.removeItem(key); } catch (e) {} el.style.height = ''; if (el.id === 'grid') el.style.height = '400px'; if (el === stageWrap) layoutStage(); if (el.id === 'pvBox') { sizePv(); drawPv(); } });
+});
+
+/* ---------- onglets d'options ---------- */
+document.querySelectorAll('.tabbar').forEach(bar => {
+  const cont = document.getElementById(bar.dataset.for);
+  const boxes = [...cont.querySelectorAll(':scope > .box[data-tab]')];
+  const key = 'spritecut_tab_' + bar.dataset.for;
+  let cur = 0; try { cur = +localStorage.getItem(key) || 0; } catch (e) {}
+  const btns = boxes.map((b, i) => {
+    const t = document.createElement('button'); t.className = 'otab'; t.title = b.dataset.tab;
+    t.innerHTML = (b.dataset.ico ? icon(b.dataset.ico) : '') + `<span>${b.dataset.tab}</span><i class="tdot"></i>`;
+    t.onclick = () => show(i); bar.append(t); b._tab = t; return t;
+  });
+  const show = i => {
+    cur = clamp(i, 0, boxes.length - 1);
+    boxes.forEach((b, k) => b.style.display = k === cur ? '' : 'none');
+    btns.forEach((t, k) => t.classList.toggle('sel', k === cur));
+    try { localStorage.setItem(key, cur); } catch (e) {}
+    cont.scrollTop = 0;
+  };
+  show(cur);
+});
+function updTabDots() {
+  try {
+    const set = (k, on) => { const b = document.querySelector(`.box[data-k="${k}"]`); if (b && b._tab) b._tab.classList.toggle('act', !!on); };
+    set('key', S.key.on); set('mask', S.mask.on && layers.size > 0); set('adjust', adjActive());
+  } catch (e) {}
+}
+/* aperçus : mode réduit (lecture / image préc. / suiv. seulement) */
+document.querySelectorAll('.pvmore').forEach(b => {
+  const box = b.closest('.box'), key = 'spritecut_pvmin_' + (box.dataset.c || '');
+  let min = false; try { min = localStorage.getItem(key) === '1'; } catch (e) {}
+  const set = v => { min = v; box.classList.toggle('pvmin', v); b.textContent = v ? '▸' : '▾'; try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) {} };
+  set(min); b.onclick = () => set(!min);
 });
 
 /* ---------- blocs repliables ---------- */
